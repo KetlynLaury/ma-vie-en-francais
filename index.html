@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma vie en français</title>
+<meta name="claude:search" content="Habit tracker de estudos de francês com visual de jogo de simulação de vida: barras de necessidades, balões de pensamento e botões de interação. Tem um calendário de quadradinhos que escurece conforme as atividades do dia, aula diária encadeada para iniciantes, revisão espaçada, shadowing com áudio e uma prova no fim do dia. Também tem roteiros de conversa, conferência de pronúncia pelo microfone, caderno de imersão, resumo da semana e conquistas. Parecido com um gráfico de contribuições e com um app de idiomas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf4fd,#0b1730);--sky:light-dark(linear-gradient(180deg,#2f7fd6 0%,#62b3f2 55%,#a8dcff 100%),linear-gradient(180deg,#0a1a3a 0%,#173a6e 60%,#22508c 100%));--panel:light-dark(#ffffff,#132a4d);--panel2:light-dark(#f2f7fd,#1b355e);--ink:light-dark(#18304f,#e8f1ff);--soft:light-dark(#5a6f8c,#9fb6d6);--blue:light-dark(#1f63c6,#7db8ff);--line:light-dark(#d6e3f2,#2a4673);--c0:light-dark(#e3ebf5,#1f3558);--c1:#c8f0a0;--c2:#8fd65c;--c3:#4aa82c;--c4:#1d6a14;--good:#3fb52a;--mid:#f0b429;--bad:#d9362b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.panel{background:var(--panel);border-radius:18px;box-shadow:0 6px 0 rgba(20,60,120,.14),0 10px 30px rgba(20,60,120,.12)}
+.ph{color:var(--blue);font-weight:900;font-size:19px;margin:0 0 10px}
+.scroll{overflow-x:auto}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sky);padding:18px 0 28px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-40px;height:90px;background:light-dark(#7cc95a,#24572f);border-radius:50% 50% 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:2}
+.brand{color:#fff;font-weight:900;font-size:clamp(26px,4vw,40px);text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.brand small{display:block;font-size:14px;font-weight:700;opacity:.9;text-shadow:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.95);color:#18304f;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.chip b{color:#1f63c6}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:center;margin-top:16px;position:relative;z-index:2}
+.col{display:flex;flex-direction:column;gap:10px}
+.col.l{align-items:flex-end}.col.r{align-items:flex-start}
+.pill{display:flex;align-items:center;gap:10px;background:#fff;color:#1f4f99;border-radius:999px;padding:6px 18px 6px 6px;min-height:46px;font-weight:800;font-size:15px;box-shadow:0 4px 0 rgba(10,50,110,.22);transition:transform .12s}
+.pill:hover{transform:translateY(-2px)}
+.pill .i{width:34px;height:34px;border-radius:50%;background:#e4f0fd;display:grid;place-items:center;flex:none}
+.pill .i svg{width:20px;height:20px}
+.pill.done{background:#e6f8d8;color:#22661a}.pill.done .i{background:#bfeaa0}
+.pill.star{background:#ffd23f;color:#5a3d00}.pill.star .i{background:#fff2b8}
+.sim{position:relative;width:min(300px,62vw);text-align:center}
+.croi{width:70px;height:46px;margin:0 auto 4px;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2))}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.por{width:min(230px,50vw);aspect-ratio:1;border-radius:50%;border:7px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.15);margin:0 auto;display:block;object-fit:cover;background:#cfe3f7}
+.bub{position:absolute;background:#fff;border-radius:22px;padding:8px 12px;font-size:13px;font-weight:800;color:#1f4f99;box-shadow:0 4px 10px rgba(0,0,0,.15);max-width:170px;line-height:1.2}
+.bub::after{content:"";position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;bottom:-12px;left:18px}
+.bub.a{top:20px;left:-30px}.bub.b{bottom:70px;right:-56px}
+.name{font:inherit;font-weight:900;border:0;cursor:pointer;margin-top:10px;display:inline-block;background:#fff;color:#18304f;border-radius:12px;padding:4px 16px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+@media(max-width:820px){.stage{grid-template-columns:1fr}.sim{order:-1}.col.l,.col.r{align-items:stretch;flex-direction:row;flex-wrap:wrap;justify-content:center}.sim{margin:0 auto}.bub.a{left:-6px}.bub.b{right:-6px}}
+.mood{position:absolute;top:112px;left:16px;z-index:3;width:210px;padding:0;overflow:hidden;border-radius:12px;background:#fff;color:#18304f;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.mood .mh{background:#2f6fd0;color:#fff;font-size:13px;font-weight:900;padding:3px 10px}
+.mood div:last-child{padding:6px 10px 8px;font-size:13px;line-height:1.3}
+.mood b{display:block;font-size:15px}
+@media(max-width:1100px){.mood{position:static;width:auto;margin:12px 0 0}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div class="top">
+   <div class="brand">Ma vie en français<small>Seu francês, um dia de cada vez</small></div>
+   <div class="chips"><span class="chip">Série <b id="streak">0</b> dias</span><span class="chip">§ <b id="pts">0</b></span><button class="chip" id="sync" style="border:0;cursor:pointer;font:inherit;font-weight:800;font-size:14px">Carregando…</button></div>
+  </div>
+  <div class="mood" id="mood"><div class="mh" id="moodH">Moodlet</div><div id="moodB"></div></div>
+  <div class="stage">
+   <div class="col l" id="colL"></div>
+   <div class="sim">
+    <svg class="croi" viewBox="0 0 70 46" aria-hidden="true"><path d="M4 34C8 14 24 4 35 4s27 10 31 30c-6-6-12-8-17-8-4 0-9 2-14 2s-10-2-14-2c-5 0-11 2-17 8z" fill="#f2b33d" stroke="#b9741a" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 9c2 6 3 12 3 17M35 5v23M48 9c-2 6-3 12-3 17" stroke="#b9741a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+    <button id="porB" aria-label="Trocar foto" style="display:block;margin:0 auto;padding:0;border-radius:50%"><img class="por" id="por" alt="Sua foto" src=""></button><input type="file" id="porF" accept="image/*" hidden>
+    <div class="bub a" id="bubA"></div><div class="bub b" id="bubB"></div>
+    <button class="name" id="nmB"><span id="nm">Seu nome</span> · <span id="lvl">A0</span></button>
+   </div>
+   <div class="col r" id="colR"></div>
+  </div>
+ </div>
+</header>
+
+<style>
+main{padding:22px 0 60px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{padding:18px 20px}
+.today h2{font-size:clamp(26px,3.4vw,38px)}
+.tag{display:inline-block;background:#ffd23f;color:#5a3d00;font-weight:900;border-radius:999px;padding:2px 12px;font-size:13px;margin-bottom:8px}
+.tag.cont{background:#ffb4a8;color:#6b1208}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel2);border-radius:14px;padding:8px 10px}
+.steps .n{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:900}
+.steps li.ok .n{background:var(--good)}
+.steps small{display:block;color:var(--soft);font-size:14px}
+@media(max-width:600px){.steps li{grid-template-columns:36px minmax(0,1fr);}.steps .n{width:34px;height:34px}.steps .go{grid-column:2;justify-self:start;padding:6px 16px}}
+.go{background:var(--blue);color:#fff;border-radius:999px;padding:8px 16px;font-weight:900;min-height:44px}
+.steps li.ok .go{background:transparent;color:var(--good);border:2px solid var(--good)}
+.imm{margin-top:14px;background:light-dark(#fff6d6,#3a3214);border-radius:14px;padding:10px 14px;font-size:15px}
+.needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.need span{display:block;font-weight:900;color:var(--blue);font-size:15px}
+.bar{display:flex;align-items:center;gap:6px}
+.bar i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:13px}
+.bar div{flex:1;height:18px;border-radius:999px;background:var(--c0);overflow:hidden}
+.bar div b{display:block;height:100%;border-radius:999px;transition:width .6s}
+.cal{margin-top:18px}
+.calbox{padding-bottom:6px}
+.months{display:grid;grid-auto-flow:column;grid-auto-columns:17px;font-size:12px;color:var(--soft);height:18px;margin-left:30px}
+.calg{display:flex;gap:6px}
+.dows{display:grid;grid-template-rows:repeat(7,14px);gap:3px;font-size:11px;color:var(--soft);width:24px}
+.cells{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px}
+.cells button{width:14px;height:14px;border-radius:3px;background:var(--c0);padding:0}
+.cells button[data-l="1"]{background:var(--c1)}.cells button[data-l="2"]{background:var(--c2)}.cells button[data-l="3"]{background:var(--c3)}.cells button[data-l="4"]{background:var(--c4)}
+.cells button.t{outline:2px solid #ffd23f;outline-offset:1px}
+.cells button.f{visibility:hidden}
+.legend{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--soft);justify-content:flex-end;margin-top:8px}
+.legend s{width:12px;height:12px;border-radius:3px;display:inline-block}
+.dayinfo{margin-top:10px;background:var(--panel2);border-radius:12px;padding:10px 14px;font-size:15px;min-height:46px}
+.calstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.calstats div{background:var(--panel2);border-radius:12px;padding:8px 12px}
+.calstats b{display:block;font-size:26px;font-weight:900;color:var(--blue);line-height:1.1}
+.calstats small{color:var(--soft);font-size:13px}
+.trail{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.trail span{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--c0)}
+.wk{display:flex;gap:6px;margin:4px 0 12px}.wk div{flex:1;text-align:center;font-size:12px;color:var(--soft)}.wk i{display:block;height:34px;border-radius:10px;background:var(--c0);margin-bottom:3px}
+.wk i[data-l="1"]{background:var(--c1)}.wk i[data-l="2"]{background:var(--c2)}.wk i[data-l="3"]{background:var(--c3)}.wk i[data-l="4"]{background:var(--c4)}
+.weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.bd{text-align:center;font-size:13px;line-height:1.2}
+.bd i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#f0b429 60%,#b9741a);box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.bd i svg{width:30px;height:30px}
+.bd.off i{background:var(--c0);box-shadow:none}.bd.off{color:var(--soft)}.bd.off i svg{opacity:.35}
+.bd small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+.trail span.p{background:var(--c2);color:#123a08}.trail span.c{background:#ffd23f;color:#5a3d00}
+</style>
+<main>
+ <div class="wrap grid">
+  <section class="panel card today" id="today"></section>
+  <section class="panel card">
+   <h3 class="ph">Necessidades do seu francês</h3>
+   <div class="needs" id="needs"></div>
+   <div class="tip" id="hint" style="margin-top:14px"></div><p style="color:var(--soft);font-size:14px;margin:12px 0 0">As barras olham os últimos 7 dias. Uma barra vermelha é a dica do que fazer hoje.</p>
+  </section>
+ </div>
+ <div class="wrap grid" style="margin-top:18px">
+  <section class="panel card"><h3 class="ph">Resumo da semana</h3><div id="week"></div></section>
+  <section class="panel card"><h3 class="ph">Conquistas <span class="mut" id="bcount" style="font-size:15px"></span></h3><div class="badges" id="badges"></div></section>
+ </div>
+ <div class="wrap">
+  <section class="panel card cal">
+   <h3 class="ph">Calendário de constância</h3>
+   <div class="scroll calbox" id="calScroll"><div class="months" id="months"></div><div class="calg"><div class="dows"><span></span><span>seg</span><span></span><span>qua</span><span></span><span>sex</span><span></span></div><div class="cells" id="cells"></div></div></div>
+   <div class="legend">Menos <s style="background:var(--c0)"></s><s style="background:var(--c1)"></s><s style="background:var(--c2)"></s><s style="background:var(--c3)"></s><s style="background:var(--c4)"></s> Mais</div>
+   <div class="dayinfo" id="dayinfo">Toque em um quadradinho para ver o que você fez naquele dia. 1 atividade = verde clarinho; 6 ou mais = verde escuro.</div>
+   <div class="calstats" id="calstats"></div>
+   <h3 class="ph" style="margin-top:16px;font-size:16px">Trilha A0 (20 lições)</h3>
+   <div class="trail" id="trail"></div>
+  </section>
+ </div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,25,55,.55);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
+.ov.on{display:flex}
+.win{width:min(640px,100%);max-height:94vh;overflow:auto;background:var(--panel);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.wh{display:flex;justify-content:space-between;align-items:center;background:#2f6fd0;color:#fff;padding:10px 16px;border-radius:20px 20px 0 0;position:sticky;top:0;z-index:1}
+.wh h3{font-size:18px}
+.x{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px;font-weight:900}
+.wb{padding:18px 20px 22px}
+.prog{height:10px;background:var(--c0);border-radius:999px;overflow:hidden;margin-bottom:16px}
+.prog b{display:block;height:100%;background:var(--good)}
+.big{font-size:clamp(28px,6vw,40px);font-weight:900;line-height:1.1;margin:6px 0}
+.mut{color:var(--soft)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{background:var(--blue);color:#fff;border-radius:999px;padding:10px 20px;font-weight:900;min-height:46px}
+.btn.alt{background:var(--panel2);color:var(--ink)}
+.btn.r{background:var(--bad)}.btn.y{background:var(--mid);color:#3d2a00}.btn.g{background:var(--good)}
+.say{display:inline-flex;align-items:center;gap:6px;background:#e4f0fd;color:#1f4f99;border-radius:999px;padding:6px 14px;font-weight:800;min-height:44px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:48px;font-weight:800}
+.opt.ok{border-color:var(--good);background:light-dark(#e6f8d8,#1e4a1b)}
+.opt.no{border-color:var(--bad);background:light-dark(#fde3e0,#4d1d1a)}
+.fb{margin-top:10px;font-size:15px}
+.say svg{width:18px;height:18px}
+input.ans{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);margin-top:12px}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tip{background:var(--panel2);border-radius:14px;padding:12px 14px;margin-top:10px}
+.score{font-size:64px;font-weight:900;color:var(--good);line-height:1}
+.mic{margin-top:16px;background:var(--panel2);border-radius:14px;padding:12px 14px}
+.mic .btn svg{width:18px;height:18px;vertical-align:-3px}
+.heard{min-height:24px;margin:8px 0 0;color:var(--soft);font-style:italic}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.words span{border-radius:8px;padding:2px 8px;font-weight:800}
+.words .y{background:light-dark(#dcf5c8,#1e4a1b);color:light-dark(#1d5c12,#bff0a0)}.words .n{background:light-dark(#fde0dc,#4d1d1a);color:light-dark(#9a1b10,#ffb4a8)}
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.msg{max-width:88%;border-radius:16px;padding:10px 14px}
+.msg.ai{background:var(--panel2);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg small{display:block;color:var(--soft);margin-top:4px}
+.fix{background:light-dark(#fff6d6,#3a3214);border-radius:12px;padding:8px 12px;font-size:15px;align-self:stretch}
+.send{display:flex;gap:8px;margin-top:12px;align-items:center}.send input{margin:0}
+.iconb{width:48px;height:48px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;flex:none}.iconb svg{width:22px;height:22px}.iconb.on{background:var(--bad)}
+.scen{display:grid;gap:8px;margin-top:8px}
+.scen button{text-align:left;background:var(--panel2);border-radius:14px;padding:10px 14px;min-height:48px}
+.scen small{display:block;color:var(--soft)}
+.nw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.nw input{margin-top:8px}
+label.l{display:block;font-weight:800;margin-top:12px}
+.notes{display:grid;gap:8px;margin-top:10px}.notes div{background:var(--panel2);border-radius:12px;padding:8px 12px;font-size:15px}
+.toast{position:fixed;left:16px;bottom:16px;z-index:60;width:min(300px,90vw);background:#fff;color:#18304f;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(140%);transition:transform .35s}
+.toast.on{transform:none}.toast .mh{background:#3fb52a;color:#fff;font-weight:900;font-size:13px;padding:4px 12px}.toast p{margin:0;padding:8px 12px;font-weight:800}
+</style>
+<div class="toast" id="toast" role="status"><div class="mh">Conquista desbloqueada!</div><p id="toastT"></p></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="win"><div class="wh"><h3 id="wt"></h3><button class="x" id="wx" aria-label="Fechar">×</button></div><div class="wb" id="wb"></div></div></div>
+
+<script>
+{
+const L=[
+{t:"Salutations",pt:"Cumprimentos",v:[["bonjour","bom dia / olá"],["bonsoir","boa noite (ao chegar)"],["salut","oi / tchau (informal)"],["au revoir","tchau / até logo"],["merci","obrigada"],["s'il vous plaît","por favor (formal)"],["oui","sim"],["non","não"]],ph:["Bonjour, je m'appelle Camille.","Olá, eu me chamo Camille."],pr:["Letras finais mudas","Quase toda consoante no fim da palavra é muda: salut soa “salü”, s'il vous plaît soa “sil vu plé”. Exceções comuns: C, R, F, L (lembre de CaReFuL).",["salut","s'il vous plaît","merci beaucoup"]],g:["Tu × vous","Tu é “você” informal (amigos, família). Vous é “você” formal (desconhecidos, trabalho) e também “vocês”. Na dúvida, use vous.",[["Para o professor: « Comment allez-___ ? »",["vous","tu","il"]],["Ao garçom, ao chegar:",["Bonjour, monsieur !","Salut, mec !","Coucou !"]],["« ___ revoir ! »",["Au","À","Le"]]]],im:["Música","Ouça « La vie en rose » (Édith Piaf) e tente pescar palavras soltas. Não precisa entender tudo.","mus"]},
+{t:"Se présenter",pt:"Se apresentar",v:[["je suis","eu sou / estou"],["je m'appelle","eu me chamo"],["brésilienne","brasileira"],["étudiante","estudante (fem.)"],["j'habite à","eu moro em"],["le Brésil","o Brasil"],["enchantée","prazer (fem.)"],["et toi ?","e você?"]],ph:["Je suis brésilienne et j'habite au Brésil.","Sou brasileira e moro no Brasil."],pr:["O R francês","O R sai do fundo da garganta, como um gargarejo bem leve, parecido com o R de “carro” no sotaque carioca.",["Brésil","merci","bonjour"]],g:["Verbo être (ser/estar)","je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont.",[["Je ___ étudiante.",["suis","es","est"]],["Elle ___ brésilienne.",["est","suis","sommes"]],["Vous ___ français ?",["êtes","es","sont"]]]],im:["Vídeo","No YouTube, procure “Easy French se présenter” e assista com legenda.","fil"]},
+{t:"Les nombres",pt:"Números de 1 a 10",v:[["un","1"],["deux","2"],["trois","3"],["quatre","4"],["cinq","5"],["six","6"],["sept","7"],["huit","8"],["neuf","9"],["dix","10"]],ph:["Un, deux, trois : on y va !","Um, dois, três: vamos lá!"],pr:["O som EU","Arredonde os lábios como para dizer “ô” e fale “ê”. Aparece em deux, neuf, peu.",["deux","neuf","deux euros"]],g:["Avoir para dizer a idade","Em francês a idade se “tem”: j'ai 20 ans (tenho 20 anos). j'ai, tu as, il/elle a.",[["J'___ vingt ans.",["ai","suis","as"]],["Tu ___ quel âge ?",["as","es","ai"]],["« Cinq » é…",["5","7","15"]]]],im:["Música","Procure a cantiga infantil “Un, deux, trois, nous irons au bois” e cante junto.","mus"]},
+{t:"Ça va ?",pt:"Como você está?",v:[["ça va ?","tudo bem?"],["ça va bien","tudo bem (resposta)"],["très bien","muito bem"],["comme ci, comme ça","mais ou menos"],["fatiguée","cansada"],["mal","mal"],["moi aussi","eu também"],["et vous ?","e o(a) senhor(a)?"]],ph:["Ça va très bien, merci. Et toi ?","Estou muito bem, obrigada. E você?"],pr:["Ç e OU","Ç tem som de S (ça = “sa”). OU soa como o nosso U (vous = “vu”).",["ça va","vous","beaucoup"]],g:["Perguntar pela entonação","O jeito mais fácil de perguntar: diga a frase normal e suba o tom no final. Tu es fatiguée ? ↗",[["Jeito fácil de transformar « Tu es étudiante » em pergunta:",["Subir o tom no final","Inverter todas as palavras","Colocar ne… pas"]],["Resposta para « Ça va ? »",["Ça va bien, merci.","Je m'appelle Ana.","J'ai dix ans."]],["« Moi aussi » significa…",["Eu também","Eu não","Você também"]]]],im:["Série","Assista ao 1º episódio de “Extr@ French” no YouTube, uma sitcom feita para iniciantes.","fil"]},
+{t:"Les objets",pt:"Artigos e objetos",v:[["le livre","o livro"],["la table","a mesa"],["l'ordinateur","o computador"],["le téléphone","o telefone"],["la porte","a porta"],["les clés","as chaves"],["un stylo","uma caneta"],["une chaise","uma cadeira"]],ph:["Le téléphone est sur la table.","O telefone está sobre a mesa."],pr:["LE × LA × LES","le é um “lâ” curtinho, la é “la”, les é “lê”. Trocar um pelo outro muda o sentido!",["le livre","la table","les clés"]],g:["Artigos","Masculino: le / un. Feminino: la / une. Antes de vogal: l'. Plural: les / des. O gênero nem sempre bate com o português: le stylo (a caneta é masculina!).",[["___ ordinateur",["L'","Le","La"]],["___ chaise (indefinido)",["une","un","des"]],["___ clés",["les","le","la"]]]],im:["Leitura","Cole post-its em francês em 5 objetos da sua casa (la porte, le miroir…).","lei"]},
+{t:"La famille",pt:"Família",v:[["la mère","a mãe"],["le père","o pai"],["la sœur","a irmã"],["le frère","o irmão"],["les parents","os pais"],["l'amie","a amiga"],["le chien","o cachorro"],["le chat","o gato"]],ph:["Ma mère et mon frère habitent au Brésil.","Minha mãe e meu irmão moram no Brasil."],pr:["U × OU","U francês: diga “i” com a boca em biquinho de “u” (tu). OU é o nosso U (tout). tu ≠ tout!",["tu","tout","une sœur"]],g:["Possessivos mon / ma / mes","mon + masculino (mon frère), ma + feminino (ma mère), mes + plural (mes parents). Antes de vogal, sempre mon: mon amie.",[["___ sœur",["ma","mon","mes"]],["___ parents",["mes","ma","mon"]],["___ amie (antes de vogal)",["mon","ma","mes"]]]],im:["Filme","Assista a um trecho de “Intouchables” (Intocáveis) com áudio em francês e legenda em português.","fil"]},
+{t:"Avoir",pt:"O verbo ter",v:[["j'ai","eu tenho"],["tu as","você tem"],["il a","ele tem"],["nous avons","nós temos"],["vous avez","vocês têm"],["ils ont","eles têm"],["j'ai faim","estou com fome"],["j'ai soif","estou com sede"]],ph:["Nous avons un chat et il a faim.","Nós temos um gato e ele está com fome."],pr:["Liaison","Quando a palavra termina em consoante muda e a próxima começa com vogal, a consoante “acorda”: nous avons = “nuzavon”, ils ont = “ilzon”.",["nous avons","vous avez","ils ont"]],g:["Verbo avoir","j'ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont. Também serve para fome, sede, frio: j'ai froid.",[["Nous ___ un chien.",["avons","avez","ont"]],["Ils ___ soif.",["ont","sont","avons"]],["« Estou com fome » =",["J'ai faim","Je suis faim","J'ai soif"]]]],im:["Podcast","Ouça o 1º episódio do podcast “Coffee Break French”, feito para iniciantes.","pod"]},
+{t:"Les jours",pt:"Dias da semana",v:[["lundi","segunda-feira"],["mardi","terça-feira"],["mercredi","quarta-feira"],["jeudi","quinta-feira"],["vendredi","sexta-feira"],["samedi","sábado"],["dimanche","domingo"],["aujourd'hui","hoje"]],ph:["Aujourd'hui, c'est mercredi.","Hoje é quarta-feira."],pr:["Nasais IN / UN","Em lundi, cinq, demain o som é um “ê” nasal, aberto. Não feche a boca no N!",["lundi","cinq","demain"]],g:["C'est + dia","Para dizer o dia: C'est lundi. Dias são masculinos e com letra minúscula. Le lundi = às segundas.",[["« Hoje é sexta » =",["Aujourd'hui, c'est vendredi.","Aujourd'hui, est vendredi.","Aujourd'hui, il vendredi."]],["Dia depois de « mardi »",["mercredi","jeudi","lundi"]],["« Le samedi » significa…",["Aos sábados","Um sábado qualquer","No sábado passado"]]]],im:["Música","Ouça “Jour 1”, da Louane, e conte quantas vezes reconhece a palavra jour.","mus"]},
+{t:"La nourriture",pt:"Comida",v:[["le pain","o pão"],["le fromage","o queijo"],["le café","o café"],["l'eau","a água"],["la pomme","a maçã"],["le poulet","o frango"],["le riz","o arroz"],["le croissant","o croissant"]],ph:["Je mange du pain avec du fromage.","Eu como pão com queijo."],pr:["EAU / AU = Ô","Os grupos EAU e AU soam como “ô”: l'eau = “lô”, chaud = “xô”.",["l'eau","chaud","au revoir"]],g:["Partitivos du / de la / de l'","Para quantidade indefinida: du pain, de la salade, de l'eau. Em português simplesmente não usamos artigo.",[["Je bois ___ eau.",["de l'","du","de la"]],["Je mange ___ riz.",["du","de la","le"]],["Tu veux ___ salade ?",["de la","du","de l'"]]]],im:["Filme","Assista 15 minutos de “Ratatouille” com áudio em francês.","fil"]},
+{t:"Au café",pt:"No café",v:[["je voudrais","eu gostaria"],["l'addition","a conta"],["combien ?","quanto?"],["ça coûte","custa"],["un euro","um euro"],["avec","com"],["sans","sem"],["le sucre","o açúcar"]],ph:["Je voudrais un café sans sucre, s'il vous plaît.","Eu gostaria de um café sem açúcar, por favor."],pr:["AI = É","O grupo AI soa como “é”: je voudrais = “jâ vudré”, français = “franssé”.",["je voudrais","français","s'il vous plaît"]],g:["Pedir com educação","Je voudrais + coisa é o jeito educado. Je veux (eu quero) soa rude numa loja. Combien ça coûte ? = Quanto custa?",[["Jeito educado de pedir:",["Je voudrais un croissant.","Je veux un croissant.","Donne un croissant."]],["« A conta, por favor »",["L'addition, s'il vous plaît.","Le combien, merci.","La table, s'il vous plaît."]],["Un café ___ sucre (sem)",["sans","avec","de"]]]],im:["Vídeo","No YouTube, procure “Easy French boulangerie” e observe como as pessoas pedem.","fil"]},
+{t:"Verbes en -ER",pt:"Verbos regulares",v:[["parler","falar"],["aimer","gostar / amar"],["manger","comer"],["habiter","morar"],["travailler","trabalhar"],["écouter","escutar"],["regarder","assistir / olhar"],["étudier","estudar"]],ph:["Je travaille le jour et j'étudie le soir.","Eu trabalho de dia e estudo à noite."],pr:["-ENT mudo","No verbo, a terminação -ent é muda: ils parlent soa igualzinho a il parle.",["ils parlent","elles regardent","ils écoutent"]],g:["Verbos em -ER","Tire o -er e coloque: je -e, tu -es, il -e, nous -ons, vous -ez, ils -ent. parler → je parle, nous parlons.",[["Nous ___ français.",["parlons","parlez","parlent"]],["Tu ___ la télé.",["regardes","regarde","regardons"]],["Vous ___ à Paris ?",["habitez","habitons","habite"]]]],im:["Música","Ouça “Je veux”, da Zaz, e anote verbos que você reconhecer.","mus"]},
+{t:"Mes goûts",pt:"Gostos",v:[["j'aime","eu gosto"],["j'adore","eu adoro"],["je déteste","eu detesto"],["je préfère","eu prefiro"],["la musique","a música"],["le cinéma","o cinema"],["le sport","o esporte"],["lire","ler"]],ph:["J'adore la musique, mais je préfère le cinéma.","Adoro música, mas prefiro cinema."],pr:["É, È, Ê","é é um “ê” fechado (café). è e ê são “é” aberto (préfère, fête).",["café","je préfère","la fête"]],g:["Gostos + artigo","Depois de aimer, adorer, détester vem artigo definido: j'aime LE café (nunca “j'aime café”). Com verbo: j'aime lire.",[["J'aime ___ chocolat.",["le","du","un"]],["Elle déteste ___ sport.",["le","de","un"]],["« Eu prefiro ler » =",["Je préfère lire.","Je préfère le lire.","Je préfère de lire."]]]],im:["Podcast","Ouça um episódio do “Coffee Break French” e anote 3 frases com j'aime.","pod"]},
+{t:"La négation",pt:"Negação",v:[["ne… pas","não (negação)"],["je ne sais pas","eu não sei"],["je ne comprends pas","eu não entendo"],["pas encore","ainda não"],["jamais","nunca"],["rien","nada"],["plus lentement","mais devagar"],["répétez","repita"]],ph:["Je ne comprends pas. Répétez, s'il vous plaît.","Não entendo. Repita, por favor."],pr:["Elisão","ne + vogal vira n': je n'aime pas. Na fala rápida o ne quase some: “j'sais pas”.",["je n'aime pas","je ne sais pas","je ne comprends pas"]],g:["Ne… pas","O verbo fica no meio: je NE parle PAS anglais. Antes de vogal: je N'aime PAS.",[["Je ___ parle ___ russe.",["ne / pas","pas / ne","non / pas"]],["Elle ___ aime pas le café.",["n'","ne","pas"]],["« Ainda não »",["pas encore","jamais","rien"]]]],im:["Série","Assista a um episódio de “Extr@ French” e marque cada vez que ouvir pas.","fil"]},
+{t:"Les couleurs",pt:"Cores e adjetivos",v:[["rouge","vermelho"],["bleu","azul"],["vert","verde"],["noir","preto"],["blanc","branco"],["grand","grande / alto"],["petit","pequeno"],["joli","bonito"]],ph:["J'ai une petite voiture bleue.","Eu tenho um carrinho azul."],pr:["Consoante final no feminino","No masculino a consoante final é muda; o -e do feminino faz ela soar: vert “vér” → verte “vért”, petit “pti” → petite “ptit”.",["vert, verte","grand, grande","petit, petite"]],g:["Concordância e posição","O adjetivo concorda: un sac noir, une robe noire. Cores vêm depois do nome; petit, grand, joli costumam vir antes: une jolie robe rouge.",[["une voiture ___",["verte","vert","verts"]],["Ordem certa:",["un petit chat noir","un noir petit chat","un chat petit noir"]],["des fleurs ___",["bleues","bleu","bleue"]]]],im:["Filme","Assista ao trailer de “O Fabuloso Destino de Amélie Poulain” em francês e repare nas cores.","fil"]},
+{t:"En ville",pt:"Na cidade",v:[["la gare","a estação de trem"],["le métro","o metrô"],["la rue","a rua"],["à droite","à direita"],["à gauche","à esquerda"],["tout droit","em frente"],["où est… ?","onde fica…?"],["près de","perto de"]],ph:["Pardon, où est la gare ? C'est tout droit, puis à gauche.","Com licença, onde fica a estação? É em frente, depois à esquerda."],pr:["R de novo","Treine o R em palavras de rua: rue, droite, gare. Faça o R raspar de leve no fundo.",["la rue","à droite","la gare"]],g:["Il y a = há / tem","Il y a une boulangerie près de la gare. Pergunta: Est-ce qu'il y a un métro ici ?",[["___ un café près d'ici ?",["Il y a","Il est","C'est"]],["« À esquerda » =",["à gauche","à droite","tout droit"]],["« Onde fica o metrô? »",["Où est le métro ?","Où le métro ?","Est où le métro ?"]]]],im:["Leitura","Abra um mapa de Paris e descreva em voz alta um caminho: tout droit, à droite, à gauche.","lei"]},
+{t:"Aller",pt:"O verbo ir",v:[["je vais","eu vou"],["tu vas","você vai"],["il va","ele vai"],["nous allons","nós vamos"],["en bus","de ônibus"],["à pied","a pé"],["au travail","ao trabalho"],["à l'université","à universidade"]],ph:["Je vais au travail en bus et à l'université à pied.","Vou ao trabalho de ônibus e à universidade a pé."],pr:["Liaison com aller","nous allons = “nuzalon”, vous allez = “vuzalê”.",["nous allons","vous allez","ils vont"]],g:["Aller + à","à + le = au (au cinéma), à + la = à la, à + l' = à l', à + les = aux. Transporte: en bus, en voiture, mas à pied.",[["Je vais ___ cinéma.",["au","à le","à la"]],["Nous ___ à Paris.",["allons","allez","vont"]],["« Ela vai a pé » =",["Elle va à pied.","Elle va en pied.","Elle va au pied."]]]],im:["Música","Ouça “Papaoutai”, do Stromae, e repare no som do “ou”.","mus"]},
+{t:"L'heure",pt:"As horas",v:[["quelle heure est-il ?","que horas são?"],["il est une heure","é uma hora"],["et demie","e meia"],["et quart","e quinze"],["midi","meio-dia"],["minuit","meia-noite"],["le matin","a manhã"],["le soir","a noite"]],ph:["Il est sept heures et demie du soir.","São sete e meia da noite."],pr:["H mudo","O H nunca soa: l'heure = “lâr”. E faz liaison: une heure = “ünâr”.",["l'heure","une heure","deux heures"]],g:["Dizer as horas","Il est + número + heure(s): il est deux heures. 14h = quatorze heures (o francês usa muito as 24h).",[["« São três horas »",["Il est trois heures.","C'est trois heures.","Il a trois heures."]],["12h00 (de dia)",["midi","minuit","douze soir"]],["« e meia »",["et demie","et quart","moins le quart"]]]],im:["Podcast","Ouça um boletim do “Journal en français facile” da RFI só para treinar o ouvido.","pod"]},
+{t:"Ma routine",pt:"Rotina",v:[["je me lève","eu me levanto"],["je me douche","eu tomo banho"],["le petit-déjeuner","o café da manhã"],["je prends","eu pego / tomo"],["le déjeuner","o almoço"],["le dîner","o jantar"],["je me couche","eu me deito"],["tous les jours","todos os dias"]],ph:["Je me lève à six heures et je prends le petit-déjeuner.","Eu me levanto às seis e tomo café da manhã."],pr:["E que cai","Na fala, o e de je, me, le some: je me lève ≈ “jmlév”, petit ≈ “pti”.",["je me lève","le petit-déjeuner","je me couche"]],g:["Verbos pronominais","se lever: je me lève, tu te lèves, il se lève, nous nous levons, vous vous levez, ils se lèvent.",[["Tu ___ lèves à quelle heure ?",["te","me","se"]],["Nous ___ couchons tard.",["nous","vous","se"]],["Elle ___ douche le matin.",["se","me","te"]]]],im:["Vídeo","No YouTube, procure “ma routine en français” e assista com legenda.","fil"]},
+{t:"La météo",pt:"O tempo",v:[["il fait beau","o tempo está bom"],["il fait chaud","está calor"],["il fait froid","está frio"],["il pleut","está chovendo"],["le soleil","o sol"],["la pluie","a chuva"],["le nuage","a nuvem"],["demain","amanhã"]],ph:["Aujourd'hui il pleut, mais demain il fait beau.","Hoje está chovendo, mas amanhã o tempo fica bom."],pr:["UI","UI é rápido, quase “üi” numa sílaba só: la pluie, aujourd'hui, huit.",["la pluie","aujourd'hui","je suis"]],g:["Il fait + adjetivo","O clima usa il fait: il fait chaud. Chuva e neve têm verbo próprio: il pleut, il neige.",[["« Está frio (o tempo) »",["Il fait froid.","Il est froid.","Il a froid."]],["« Está chovendo »",["Il pleut.","Il fait pluie.","Il est pluie."]],["« O tempo está bom »",["Il fait beau.","Il est beau temps.","Il a beau."]]]],im:["Música","Ouça “Dernière danse”, da Indila, e anote 3 palavras que reconhecer.","mus"]},
+{t:"Mes projets",pt:"Planos e futuro",v:[["je vais voyager","eu vou viajar"],["visiter","visitar"],["apprendre","aprender"],["ce week-end","este fim de semana"],["l'année prochaine","o ano que vem"],["un jour","um dia"],["la France","a França"],["parler français","falar francês"]],ph:["Un jour, je vais visiter la France et parler français.","Um dia, vou visitar a França e falar francês."],pr:["Revisão geral","Leia a frase devagar, depois no ritmo normal, cuidando do R, do U e das letras mudas.",["je vais voyager","la France","parler français"]],g:["Futuro próximo","aller + infinitivo: je vais visiter, tu vas apprendre, nous allons voyager. Igualzinho ao “vou visitar”.",[["Demain, je ___ étudier.",["vais","suis","ai"]],["Nous ___ voyager.",["allons","avons","sommes"]],["« Ela vai aprender » =",["Elle va apprendre.","Elle va apprend.","Elle vais apprendre."]]]],im:["Filme","Assista “O Pequeno Príncipe” (2015) com áudio em francês e legenda em português.","fil"]}
+];
+const ACTS=[["rev","Revisão espaçada"],["voc","Vocabulário"],["pro","Pronúncia / shadowing"],["gra","Gramática"],["exa","Prova do dia"],["fil","Filme / série / vídeo"],["pod","Podcast"],["mus","Música"],["lei","Leitura"],["con","Conversa"]];
+const AN=Object.fromEntries(ACTS);
+const INT=[1,2,4,7,15,30,60];
+const IC={rev:'<rect x="3" y="6" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/>',voc:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a2 2 0 0 0-2 2"/>',pro:'<path d="M4 12a8 8 0 0 1 16 0v3a2 2 0 0 1-2 2h-1v-6h3M4 12v3a2 2 0 0 0 2 2h1v-6H4"/>',gra:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',exa:'<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16l-5.4 3.2 1.3-6-4.5-4 6-.6z"/>',fil:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',pod:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>',fire:'<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z"/>',mus:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',lei:'<path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 6v14"/>',con:'<path d="M4 5h16v10H9l-5 4z"/>',spk:'<path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8"/>'};
+const ic=(k,c="#1f63c6")=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const today=()=>ds(new Date());
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").replace(/[.!?…,;:«»]/g,"").replace(/\s+/g," ").trim();
+
+/* ---------- state + storage ---------- */
+let S={prog:{lesson:0,points:0,start:today()},srs:{},days:{}};
+try{const c=JSON.parse(localStorage.getItem("mvf")||"null");if(c&&c.prog)S=c}catch(e){}
+const SB_URL="https://kmcqdbsykgxxkobmsbko.supabase.co",SB_KEY="sb_publishable_6rvJ0uASQn4bPvGoUnEN9Q_-tMye8bE";let loaded=false;const dirty=new Set();
+const cache=()=>{try{localStorage.setItem("mvf",JSON.stringify(S))}catch(e){}};
+function docOf(id){return id==="prog"?S.prog:id==="srs"?{c:S.srs}:S.days[id.slice(2)]}
+const busy={};
+let sb=null,uid=null,email="";
+async function flush(){if(!loaded||!sb||!uid||flush.b)return;const ids=[...dirty];if(!ids.length)return;dirty.clear();flush.b=1;
+ const rows=ids.map(id=>({user_id:uid,id,data:JSON.parse(JSON.stringify(docOf(id)||{})),updated_at:new Date().toISOString()}));
+ try{const{error}=await sb.from("docs").upsert(rows);if(error)throw error;setSync("Sincronizado")}catch(e){ids.forEach(i=>dirty.add(i));setSync("Sem conexão: salvo neste aparelho")}
+ flush.b=0;if(dirty.size)setTimeout(flush,1500)}
+function save(...ids){ids.forEach(i=>dirty.add(i));cache();clearTimeout(save.t);save.t=setTimeout(flush,400)}
+function mergeDay(a,b){if(!a)return b;if(!b)return a;const nn=[...(a.n||[]),...(b.n||[])],seen=new Set();return{n:nn.filter(x=>{const k=JSON.stringify(x);if(seen.has(k))return false;seen.add(k);return true}),a:[...new Set([...(a.a||[]),...(b.a||[])])],exam:Math.max(a.exam??-1,b.exam??-1),lesson:Math.max(a.lesson??-1,b.lesson??-1),pass:!!(a.pass||b.pass)}}
+function mergeIn(id,data){
+ if(id==="prog"){S.prog={lesson:Math.max(S.prog.lesson,data.lesson||0),points:Math.max(S.prog.points,data.points||0),start:[S.prog.start,data.start||S.prog.start].sort()[0],pron:Math.max(S.prog.pron||0,data.pron||0),name:S.prog.name||data.name||""}}
+ else if(id==="srs"){const c=data.c||{};for(const k in c){if(!S.srs[k]||(c[k].t||0)>(S.srs[k].t||0))S.srs[k]=c[k]}}
+ else if(id.startsWith("d-")){const k=id.slice(2);S.days[k]=mergeDay(S.days[k],data)}
+}
+const setSync=t=>{$("sync").textContent=t};
+$("sync").onclick=()=>openAccount();
+async function pull(){const{data,error}=await sb.from("docs").select("id,data");if(error)throw error;(data||[]).forEach(r=>mergeIn(r.id,r.data||{}));cache()}
+async function startSync(user){
+ if(uid===user.id)return;uid=user.id;email=user.email||"";setSync("Sincronizando…");
+ try{await pull();loaded=true;dirty.add("prog");dirty.add("srs");Object.keys(S.days).forEach(k=>dirty.add("d-"+k));render();await flush();setSync("Sincronizado")}
+ catch(e){setSync("Erro ao sincronizar")}
+}
+async function initDb(){
+ try{
+  if(!window.supabase||SB_URL.startsWith("__")){setSync("Salvo só neste aparelho");return}
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((ev,sess)=>{if(sess?.user)startSync(sess.user);else if(ev==="SIGNED_OUT"){uid=null;loaded=false;setSync("Entrar para sincronizar")}});
+  const{data}=await sb.auth.getSession();
+  if(data?.session?.user)startSync(data.session.user);else setSync("Entrar para sincronizar");
+  document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&uid&&loaded){try{await pull();if(!$("ov").classList.contains("on"))render()}catch(e){}}});
+ }catch(e){setSync("Salvo só neste aparelho")}
+}
+function openAccount(){
+ if(!sb){win("Sincronização","<p>A sincronização não está disponível agora. Seu progresso fica salvo neste aparelho.</p>");return}
+ if(uid){win("Sua conta",`<p>Conectada como <b>${esc(email)}</b>. Seu progresso fica salvo na nuvem e aparece igual em todos os aparelhos em que você entrar.</p><div class="row"><button class="btn alt" id="lo">Sair deste aparelho</button></div>`);$("lo").onclick=async()=>{await sb.auth.signOut();close()};return}
+ win("Entrar para sincronizar",`<p>Digite seu e-mail. Você recebe um link de acesso: abra pelo aparelho em que quer entrar. Sem senha.</p><input class="ans" id="em" type="email" autocomplete="email" placeholder="seu@email.com"><div class="row"><button class="btn" id="emGo">Enviar link</button></div><p class="fb" id="emFb"></p><p class="mut" style="font-size:14px">O que você já fez neste aparelho é juntado ao que estiver na nuvem.</p>`);
+ const go=async()=>{const v=$("em").value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){$("emFb").textContent="Confira o e-mail.";return}$("emGo").disabled=true;$("emFb").textContent="Enviando…";
+  const{error}=await sb.auth.signInWithOtp({email:v,options:{emailRedirectTo:location.origin+location.pathname}});
+  $("emGo").disabled=false;$("emFb").innerHTML=error?`Não deu certo: ${esc(error.message)}`:`<b>Link enviado!</b> Abra o e-mail de ${esc(v)} (veja também o spam) e toque no link.`};
+ $("emGo").onclick=go;$("em").onkeydown=e=>{if(e.key==="Enter")go()};$("em").focus();
+}
+/* ---------- audio ---------- */
+async function speak(text,rate=.9){
+ try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";u.rate=rate;const v=s.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;s.speak(u)}catch(e){}
+}
+const sayBtn=(t,label="Ouvir",rate=.9)=>`<button class="say" data-say="${esc(t)}" data-rate="${rate}">${ic("spk")} ${esc(label)}</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)speak(b.dataset.say,+b.dataset.rate||.9)});
+
+/* ---------- day helpers ---------- */
+const day=(k=today())=>S.days[k]||(S.days[k]={a:[],exam:-1,lesson:-1,pass:false});
+const has=(a,k=today())=>(S.days[k]?.a||[]).includes(a);
+function mark(a){const d=day();if(!d.a.includes(a)){d.a.push(a);S.prog.points+=10;}if(d.lesson<0&&["voc","pro","gra","exa"].includes(a))d.lesson=curLesson();save("d-"+today(),"prog");render()}
+function unmark(a){const d=day();if(d.a.includes(a)){d.a=d.a.filter(x=>x!==a);S.prog.points=Math.max(0,S.prog.points-10)}save("d-"+today(),"prog");render()}
+const lvl=c=>c<=0?0:c===1?1:c<=3?2:c<=5?3:4;
+function curLesson(){const d=S.days[today()];if(d&&d.pass&&d.lesson>=0)return d.lesson;return S.prog.lesson}
+const lessonAt=i=>i<L.length?L[i]:mixLesson(i);
+function mixLesson(i){/* revisão geral depois da trilha */const r=n=>L[(i*7+n*5)%L.length];const a=r(0),b=r(1),c=r(2);return{t:"Revisão geral",pt:`${a.pt} + ${b.pt}`,v:[...a.v.slice(0,4),...b.v.slice(0,4)],ph:c.ph,pr:c.pr,g:b.g,im:a.im,mix:true}}
+function isCont(i){return Object.entries(S.days).some(([k,d])=>k<today()&&d.lesson===i&&!d.pass)}
+function streak(){let n=0,k=today();if(!(S.days[k]?.a?.length))k=addD(k,-1);while(S.days[k]?.a?.length){n++;k=addD(k,-1)}return n}
+const dueCards=()=>Object.entries(S.srs).filter(([k,c])=>c.d<=today()).sort((a,b)=>a[1].d<b[1].d?-1:1).slice(0,20);
+function cardText(k){const cc=S.srs[k];if(cc&&cc.fr)return{fr:cc.fr,pt:cc.pt};const[li,wi]=k.split(":");const l=lessonAt(+li);return wi==="p"?{fr:l.ph[0],pt:l.ph[1]}:{fr:l.v[+wi][0],pt:l.v[+wi][1]}}
+
+/* ---------- render ---------- */
+let render=function(){
+ const li=curLesson(),l=lessonAt(li),d=S.days[today()],passed=!!(d&&d.pass),due=dueCards().length,cont=!passed&&isCont(li);
+ $("streak").textContent=streak();$("pts").textContent=S.prog.points.toLocaleString("pt-BR");
+ $("lvl").textContent=S.prog.lesson>=L.length?"A1 em vista":"A0";
+ const core=[["rev","Revisar cartões",due?`${due} cartões`:"nada vencido"],["voc","Aprender palavras",""],["pro","Treinar pronúncia",""],["gra","Mini-gramática",""]];
+ $("colL").innerHTML=core.map(([k,n])=>`<button class="pill ${has(k)?"done":""}" data-open="${k}"><span class="i">${ic(k)}</span>${n}</button>`).join("")+`<button class="pill star" data-open="exa"><span class="i">${ic("exa","#8a5a00")}</span>${passed?"Prova feita":"Fazer a prova do dia"}</button>`;
+ const imm=[["con","Conversar (roteiros)"],["fil","Assistir filme / série"],["pod","Ouvir podcast"],["mus","Ouvir música"],["lei","Ler em francês"]];
+ $("colR").innerHTML=imm.map(([k,n])=>`<button class="pill ${has(k)?"done":""}" ${k==="con"?"data-chat":`data-note="${k}"`}><span class="i">${ic(k)}</span>${n}</button>`).join("");
+ $("bubA").textContent=`Hoje: ${l.t}`;$("bubB").textContent=due?`${due} cartões me esperando`:`Ideia: ${l.im[0].toLowerCase()} em francês`;
+ // mood
+ const st=streak(),cnt=d?.a?.length||0;let mh,mb;
+ if(passed){mh="Confiante +2";mb=`<b>Passei na prova!</b>Nota ${d.exam}/8. Amanhã a lição seguinte me espera.`}
+ else if(cnt>=3){mh="Focada +1";mb=`<b>Em ritmo de estudo</b>${cnt} atividades hoje. Falta pouco para a prova.`}
+ else if(st>=3){mh="Inspirada +1";mb=`<b>${st} dias seguidos</b>A constância está rendendo.`}
+ else if(cnt){mh="Animada +1";mb="<b>Começou o dia</b>Mais um pouquinho e o quadradinho escurece."}
+ else{mh="Entediada";mb="<b>O francês sente sua falta</b>15 minutinhos e esse humor muda."}
+ $("moodH").textContent=mh;$("moodB").innerHTML=mb;
+ // today panel
+ const steps=[["rev","Revisão espaçada","3 min",due?`${due} cartões vencidos`:"Sem cartões vencidos hoje"],["voc","Vocabulário ativo","4 min",`${l.v.length} palavras: tente lembrar antes de ver`],["pro","Pronúncia + shadowing","3 min",l.pr[0]],["gra","Gramática","2 min",l.g[0]],["exa","Prova do dia","3 min","8 questões; passa com 6"]];
+ $("today").innerHTML=`<span class="tag ${cont?"cont":""}">${passed?"Lição concluída hoje":cont?"Continuação de ontem":li>=L.length?"Revisão geral":`Lição ${li+1} de ${L.length}`}</span>
+ <h2>${esc(l.t)}</h2><p class="mut" style="margin:4px 0 0;font-size:17px">${esc(l.pt)} · plano de 15 minutos</p>
+ <ol class="steps">${steps.map(([k,n,tm,s],i)=>`<li class="${has(k)?"ok":""}"><span class="n">${has(k)?"✓":i+1}</span><div><b>${n}</b> <span class="mut">· ${tm}</span><small>${esc(s)}</small></div><button class="go" data-open="${k}">${has(k)?"Refazer":"Começar"}</button></li>`).join("")}</ol>
+ <div class="imm"><b>Imersão sugerida (${esc(l.im[0])}):</b> ${esc(l.im[1])} Depois registre no botão da direita lá em cima e anote as palavras que pegou: elas entram na revisão.</div><div class="row" style="margin-top:10px"><button class="btn alt" data-chat>Extra: treinar uma conversa</button><button class="btn alt" id="openNb">Ver meu caderno de imersão</button></div>`;
+ // needs
+ const last=[...Array(7)].map((_,i)=>S.days[addD(today(),-i)]?.a||[]);
+ const cntA=ks=>last.filter(a=>a.some(x=>ks.includes(x))).length;
+ const due2=Object.values(S.srs).filter(c=>c.d<addD(today(),-1)).length,tot=Object.keys(S.srs).length;
+ const needs=[["Pronúncia",cntA(["pro"])/4,"pro"],["Vocabulário",cntA(["voc","rev"])/5,"voc"],["Gramática",cntA(["gra"])/4,"gra"],["Constância",last.filter(a=>a.length).length/7,"exa"],["Imersão",cntA(["fil","pod","mus","lei","con"])/4,"mus"],["Revisão",tot?Math.max(0,1-due2/tot)*(cntA(["rev"])?1:.6):cntA(["rev"])/3,"rev"]];
+ $("needs").innerHTML=needs.map(([n,v,k])=>{v=Math.min(1,v);const c=v>=.6?"var(--good)":v>=.3?"var(--mid)":"var(--bad)";return`<div class="need"><span>${n}</span><div class="bar"><i style="background:${c}">${Math.round(v*100)}</i><div><b style="width:${Math.max(4,v*100)}%;background:${c}"></b></div></div></div>`}).join("");
+ const low=needs.map(([n,v,k])=>[n,Math.min(1,v),k]).sort((a,b)=>a[1]-b[1])[0];$("hint").innerHTML=`<b>Precisa de atenção: ${low[0]}.</b> `+({pro:"Faça o shadowing de hoje e repita a frase 3 vezes.",voc:"Aprenda as palavras da lição e revise os cartões.",gra:"Faça a mini-gramática: são só 3 perguntas.",exa:"Estude todo dia, nem que seja só a revisão: o quadradinho clarinho já conta.",mus:"Escolha uma música ou vídeo em francês, ou treine uma conversa.",rev:"Abra a revisão espaçada antes que os cartões acumulem."})[low[2]];
+ drawCal();renderWeek();
+ $("trail").innerHTML=L.map((x,i)=>`<span class="${i<S.prog.lesson?"p":i===S.prog.lesson?"c":""}">${i+1}. ${esc(x.t)}</span>`).join("");
+}
+function drawCal(){
+ const t=pd(today()),start=new Date(t);start.setDate(start.getDate()-start.getDay()-52*7);
+ let h="",m="",last=-1,col=0;
+ for(let d=new Date(start);d<=t||d.getDay()!==0;d.setDate(d.getDate()+1)){
+  const k=ds(d),fut=d>t,c=S.days[k]?.a?.length||0;
+  if(d.getDay()===0){if(d.getMonth()!==last){m+=`<span style="grid-column:${col+1}">${d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")}</span>`;last=d.getMonth()}col++}
+  h+=`<button class="${fut?"f":""} ${k===today()?"t":""}" data-day="${k}" data-l="${lvl(c)}" aria-label="${k}: ${c} atividades"${fut?' tabindex="-1"':""}></button>`;
+ }
+ $("cells").innerHTML=h;$("months").innerHTML=m;
+ const sc=$("calScroll");sc.scrollLeft=sc.scrollWidth;
+ const act=Object.values(S.days).filter(d=>d.a?.length),tot=act.reduce((s,d)=>s+d.a.length,0);
+ let best=0,run=0;const keys=Object.keys(S.days).filter(k=>S.days[k].a?.length).sort();keys.forEach((k,i)=>{run=i&&addD(keys[i-1],1)===k?run+1:1;best=Math.max(best,run)});
+ $("calstats").innerHTML=`<div><b>${act.length}</b><small>dias estudados</small></div><div><b>${tot}</b><small>atividades no total</small></div><div><b>${best}</b><small>maior sequência</small></div>`;
+}
+document.addEventListener("click",e=>{
+ const c=e.target.closest("[data-day]");if(c){const k=c.dataset.day,d=S.days[k],dt=pd(k).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  $("dayinfo").innerHTML=d?.a?.length?`<b>${dt}</b>: ${d.a.map(a=>esc(AN[a])).join(" · ")}${d.exam>=0?` · prova ${d.exam}/8`:""}${d.lesson>=0?` · lição “${esc(lessonAt(d.lesson).t)}”`:""}`:`<b>${dt}</b>: nenhum estudo registrado.`}
+ const o=e.target.closest("[data-open]");if(o)openStep(o.dataset.open);
+ const nb=e.target.closest("[data-note]");if(nb)openNote(nb.dataset.note);
+ if(e.target.closest("[data-chat]"))runChat();
+ if(e.target.closest("#openNb"))runCaderno();
+});
+
+/* ---------- overlay ---------- */
+const ov=$("ov");let view=null;
+function win(title,html){$("wt").textContent=title;$("wb").innerHTML=html;ov.classList.add("on");$("wb").scrollTop=0;$("wx").focus()}
+function close(){ov.classList.remove("on");view=null;window.speechSynthesis?.cancel?.();render()}
+$("wx").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("on"))close()});
+function openStep(k){({rev:runRev,voc:runVoc,pro:runPro,gra:runGra,exa:runExam})[k]()}
+const bar=(i,n)=>`<div class="prog"><b style="width:${Math.round(i/n*100)}%"></b></div>`;
+
+/* revisão espaçada */
+function runRev(){
+ const q=dueCards().map(([k])=>k);
+ if(!q.length){win("Revisão espaçada",`<p class="big">Nada vencido hoje</p><p class="mut">Os cartões aparecem aqui conforme você aprende palavras. Cada acerto empurra o cartão para mais longe: 1, 2, 4, 7, 15, 30 e 60 dias.</p><div class="row"><button class="btn" data-open="voc">Aprender palavras novas</button></div>`);return}
+ let i=0,ok=0;
+ const show=()=>{if(i>=q.length){mark("rev");win("Revisão espaçada",`<p class="score">${ok}/${q.length}</p><p>cartões lembrados de primeira. Os que você errou voltam amanhã.</p><div class="row"><button class="btn" data-open="voc">Seguir: vocabulário</button></div>`);return}
+  const k=q[i],c=S.srs[k],t=cardText(k),fwd=(c.b%2)===0;
+  win(`Revisão · ${i+1}/${q.length}`,bar(i,q.length)+`<p class="mut">${fwd?"O que significa?":"Como se diz em francês?"}</p><p class="big">${esc(fwd?t.fr:t.pt)}</p>${fwd?sayBtn(t.fr):""}<div id="rv" class="row"><button class="btn" id="rvs">Mostrar resposta</button></div>`);
+  if(fwd)speak(t.fr);
+  $("rvs").onclick=()=>{$("rv").outerHTML=`<div class="tip"><b style="font-size:22px">${esc(fwd?t.pt:t.fr)}</b> ${fwd?"":sayBtn(t.fr)}</div><div class="row"><button class="btn r" data-r="0">Errei</button><button class="btn y" data-r="1">Difícil</button><button class="btn g" data-r="2">Fácil</button></div>`;if(!fwd)speak(t.fr);
+   $("wb").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const r=+b.dataset.r;if(r===0){c.b=0;c.d=addD(today(),1);c.m=(c.m||0)+1}else if(r===1){c.d=addD(today(),Math.max(1,Math.ceil(INT[c.b]/2)))}else{c.d=addD(today(),INT[Math.min(c.b,INT.length-1)]);c.b=Math.min(c.b+1,INT.length-1);ok++}c.t=Date.now();save("srs");i++;show()})};
+ };show();
+}
+/* vocabulário ativo */
+function runVoc(){
+ const li=curLesson(),l=lessonAt(li),w=l.v;let i=0;
+ const show=()=>{if(i>=w.length){w.forEach((_,j)=>{const k=`${li}:${j}`;if(!S.srs[k])S.srs[k]={b:0,d:addD(today(),1),t:Date.now()}});const pk=`${li}:p`;if(!S.srs[pk])S.srs[pk]={b:0,d:addD(today(),1),t:Date.now()};save("srs");mark("voc");
+   win("Vocabulário",`<p class="big">${w.length} palavras novas</p><p>Elas entraram na sua revisão espaçada e voltam amanhã.</p><div class="row"><button class="btn" data-open="pro">Seguir: pronúncia</button></div>`);return}
+  const[fr,pt]=w[i];
+  win(`Vocabulário · ${esc(l.t)}`,bar(i,w.length)+`<p class="mut">Tente dizer em voz alta, em francês, antes de revelar:</p><p class="big">${esc(pt)}</p><div id="vv" class="row"><button class="btn" id="vs">Revelar</button></div>`);
+  $("vs").onclick=()=>{speak(fr,.85);$("vv").outerHTML=`<div class="tip"><b style="font-size:26px">${esc(fr)}</b><div class="row" style="margin-top:8px">${sayBtn(fr)}${sayBtn(fr,"Devagar",.65)}</div></div><p class="mut">Repita 2 vezes junto com o áudio.</p>${micUI("vm")}<div class="row"><button class="btn g" id="vn">Próxima</button></div>`;wireMic("vm",fr);$("vn").onclick=()=>{i++;show()}};
+ };show();
+}
+/* pronúncia + shadowing */
+function runPro(){
+ const l=lessonAt(curLesson()),[t,tip,ex]=l.pr;let n=0;
+ win(`Pronúncia · ${esc(t)}`,`<div class="tip">${esc(tip)}</div><div class="ex">${ex.map(x=>sayBtn(x,x,.8)).join("")}</div>
+ <h3 class="ph" style="margin-top:18px">Shadowing</h3><p class="mut" style="margin-top:0">Ouça e fale <b>junto</b> com o áudio, imitando ritmo e melodia. 3 vezes.</p>
+ <p class="big" style="font-size:26px">${esc(l.ph[0])}</p><p class="mut">${esc(l.ph[1])}</p>
+ <div class="row">${sayBtn(l.ph[0],"Devagar",.7)}${sayBtn(l.ph[0],"Normal",1)}</div>
+ <div class="row"><button class="btn" id="sh">Fiz a 1ª vez</button></div>${micUI("pm")}`);
+ wireMic("pm",l.ph[0]);
+ $("sh").onclick=()=>{n++;if(n<3){$("sh").textContent=`Fiz a ${n+1}ª vez`;speak(l.ph[0],n===1?.85:1)}else{mark("pro");$("sh").outerHTML=`<button class="btn g" data-open="gra">Feito! Seguir: gramática</button>`}};
+}
+/* gramática */
+function runGra(){
+ const l=lessonAt(curLesson()),[t,x,qs]=l.g;let i=0,ok=0;
+ const show=()=>{if(i>=qs.length){mark("gra");win(`Gramática · ${esc(t)}`,`<p class="score">${ok}/${qs.length}</p><div class="tip">${esc(x)}</div><div class="row"><button class="btn" data-open="exa">Ir para a prova do dia</button></div>`);return}
+  const[q,o]=qs[i],opts=shuf(o);
+  win(`Gramática · ${esc(t)}`,(i===0?`<div class="tip" style="margin:0 0 14px">${esc(x)}</div>`:"")+bar(i,qs.length)+`<p style="font-size:20px;font-weight:800">${esc(q)}</p><div class="opts">${opts.map(v=>`<button class="opt" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div><div class="fb" id="fb"></div>`);
+  $("wb").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if($("wb").querySelector(".opt.ok"))return;const right=b.dataset.v===o[0];if(right)ok++;$("wb").querySelectorAll(".opt").forEach(z=>{if(z.dataset.v===o[0])z.classList.add("ok");else if(z===b)z.classList.add("no")});$("fb").innerHTML=(right?"<b>Isso!</b>":`<b>Quase.</b> Resposta: ${esc(o[0])}`)+` <button class="btn" id="gn" style="margin-left:8px">Próxima</button>`;$("gn").onclick=()=>{i++;show()}});
+ };show();
+}
+/* prova do dia */
+function buildExam(li){
+ const l=lessonAt(li),v=shuf(l.v.map((x,j)=>[...x,`${li}:${j}`])),Q=[];
+ const others=n=>shuf(l.v).slice(0,n);
+ const mc=(w,dir)=>{const pool=l.v.filter(x=>x[0]!==w[0]);const d=shuf(pool).slice(0,2);return dir?{k:"mc",q:`Como se diz « ${w[1]} » em francês?`,o:[w[0],...d.map(x=>x[0])],key:w[2]}:{k:"mc",q:`O que significa « ${w[0]} »?`,o:[w[1],...d.map(x=>x[1])],key:w[2],say:w[0]}};
+ Q.push(mc(v[0],1),mc(v[1],1),mc(v[2],0));
+ const lw=v[3],ld=shuf(l.v.filter(x=>x[0]!==lw[0])).slice(0,2);Q.push({k:"listen",q:"Ouça e escolha o significado:",say:lw[0],o:[lw[1],...ld.map(x=>x[1])],key:lw[2]});
+ shuf(l.g[2]).slice(0,2).forEach(([q,o])=>Q.push({k:"mc",q,o}));
+ Q.push({k:"type",q:`Escreva em francês: « ${v[4][1]} »`,a:v[4][0],key:v[4][2]});
+ const old=Object.keys(S.srs).filter(k=>+k.split(":")[0]<li&&!k.endsWith(":p"));
+ if(old.length){const k=shuf(old)[0],t=cardText(k),pli=+k.split(":")[0],pool=lessonAt(pli).v.filter(x=>x[0]!==t.fr);Q.push({k:"mc",q:`Revisão: o que significa « ${t.fr} »?`,o:[t.pt,...shuf(pool).slice(0,2).map(x=>x[1])],key:k,say:t.fr})}
+ else Q.push({k:"type",q:`Escreva em francês: « ${v[5][1]} »`,a:v[5][0],key:v[5][2]});
+ return Q;
+}
+function runExam(){
+ const li=curLesson(),l=lessonAt(li),Q=buildExam(li);let i=0,ok=0;const miss=[];
+ const show=()=>{
+  if(i>=Q.length){
+   const pass=ok>=6,d=day();const already=d.pass;d.exam=Math.max(d.exam,ok);d.lesson=li;
+   if(pass&&!already){d.pass=true;if(li===S.prog.lesson)S.prog.lesson=li+1;S.prog.points+=50}
+   miss.forEach(k=>{if(k&&S.srs[k]){S.srs[k].m=(S.srs[k].m||0)+1;S.srs[k].b=0;S.srs[k].d=addD(today(),1);S.srs[k].t=Date.now()}});
+   save("srs","prog","d-"+today());mark("exa");
+   win("Resultado da prova",`<p class="score" style="color:${pass?"var(--good)":"var(--bad)"}">${ok}/8</p><p class="big" style="font-size:24px">${pass?"Passou! Lição concluída.":"Ainda não. Amanhã é continuação."}</p><p>${pass?`Amanhã: <b>${esc(lessonAt(li+1).t)}</b>. Ganhou 50 pontos.`:`Amanhã você revê “${esc(l.t)}” e tenta de novo. As palavras que você errou voltam na revisão.`}</p><div class="row"><button class="btn" id="cl">Fechar</button></div>`);$("cl").onclick=close;return}
+  const q=Q[i];let body=`${bar(i,Q.length)}<p class="mut">Questão ${i+1} de ${Q.length}</p><p style="font-size:21px;font-weight:800">${esc(q.q)}</p>`;
+  if(q.k==="listen"||q.say)body+=sayBtn(q.say,"Ouvir",.85);
+  if(q.k==="type")body+=`<input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="fr" placeholder="Digite aqui (acentos são opcionais)"><div class="row"><button class="btn" id="ck">Conferir</button></div>`;
+  else{const opts=shuf(q.o);body+=`<div class="opts">${opts.map(v=>`<button class="opt" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div>`}
+  body+=`<div class="fb" id="fb"></div>`;
+  win(`Prova do dia · ${esc(l.t)}`,body);
+  if(q.k==="listen")speak(q.say,.85);
+  const next=right=>{if(right)ok++;else miss.push(q.key);$("fb").innerHTML+=` <button class="btn" id="nx" style="margin-left:8px">${i+1<Q.length?"Próxima":"Ver resultado"}</button>`;$("nx").onclick=()=>{i++;show()};$("nx").focus()};
+  if(q.k==="type"){const go=()=>{const v=$("ans").value;if(!v.trim()||$("nx"))return;const right=norm(v)===norm(q.a)||norm(v)===norm(q.a.replace(/^(le|la|les|l'|un|une) ?/,""));$("ans").disabled=true;$("fb").innerHTML=right?`<b>Correto!</b> ${esc(q.a)}`:`<b>Resposta:</b> ${esc(q.a)}`;speak(q.a,.85);next(right)};$("ck").onclick=go;$("ans").onkeydown=e=>{if(e.key==="Enter")go()};$("ans").focus()}
+  else $("wb").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if($("nx"))return;const right=b.dataset.v===q.o[0];$("wb").querySelectorAll(".opt").forEach(z=>{if(z.dataset.v===q.o[0])z.classList.add("ok");else if(z===b)z.classList.add("no")});$("fb").innerHTML=right?"<b>Isso!</b>":`<b>Resposta:</b> ${esc(q.o[0])}`;next(right)});
+ };show();
+}
+
+/* ---------- voz: conferir pronúncia ---------- */
+let dict=null,dictH=null;
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){let r=null;dict={start(){try{r=new SR();r.lang="fr-FR";r.interimResults=true;r.continuous=false;
+ r.onstart=()=>dictH?.state("listening");r.onresult=e=>{let p="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)dictH?.final(t);else p+=t}if(p)dictH?.partial(p)};
+ r.onerror=ev=>{dictH?.state("idle",ev.error)};r.onend=()=>dictH?.state("idle","stopped");r.start();return Promise.resolve()}catch(e){return Promise.reject({code:"error"})}},stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}}}}
+const micUI=id=>dict?`<div class="mic" id="${id}"><b>Confira sua pronúncia</b><div class="row" style="margin-top:8px"><button class="btn" data-mic>${ic("mic","#fff")} Falar e conferir</button></div><p class="heard"></p><div class="words"></div></div>`:"";
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+function wireMic(id,target,cb){
+ const box=$(id);if(!box||!dict)return;const btn=box.querySelector("[data-mic]"),p=box.querySelector(".heard"),w=box.querySelector(".words");let heard="",on=false;
+ const evaluate=()=>{const tw=norm(target).replace(/-/g," ").split(" ").filter(Boolean),hw=norm(heard).replace(/-/g," ").split(" ").filter(Boolean);
+  const q=z=>z.replace(/'/g,"");const ok=tw.map(x=>hw.some(h=>q(h)===q(x)||(x.length>3&&lev(q(h),q(x))<=1)));
+  const sc=Math.round(ok.filter(Boolean).length/tw.length*100);
+  w.innerHTML=tw.map((x,i)=>`<span class="${ok[i]?"y":"n"}">${esc(x)}</span>`).join("")+`<span style="background:none;color:var(--ink)">${sc}%</span>`;
+  p.textContent=`Entendi: “${heard.trim()}”. `+(sc>=90?"Excelente!":sc>=60?"Bom! Treine as palavras em vermelho.":"Ouça de novo no devagar e tente outra vez.");
+  if(sc>(S.prog.pron||0)){S.prog.pron=sc;save("prog")}if(sc>=60)mark("pro");cb&&cb(sc)};
+ btn.onclick=()=>{
+  if(on){dict.stop().catch(()=>{});return}
+  heard="";w.innerHTML="";p.textContent="Ouvindo… fale a frase em francês.";
+  dictH={partial:t=>{p.textContent=(heard+" "+t).trim()||"Ouvindo…"},final:t=>{heard+=" "+t;p.textContent=heard.trim()},
+   state:(st,r)=>{if(st==="listening"){on=true;btn.innerHTML=`${ic("mic","#fff")} Parar`;btn.classList.add("r")}else{on=false;btn.innerHTML=`${ic("mic","#fff")} Falar de novo`;btn.classList.remove("r");if(heard.trim())evaluate();else if(st==="idle")p.textContent="Não ouvi nada. Tente de novo, perto do microfone."}}};
+  dict.start().catch(e=>{p.textContent="Não consegui ligar o microfone. Libere o microfone para este site no navegador e tente de novo."});
+ };
+}
+
+/* ---------- roteiros de conversa ---------- */
+const NM=()=>S.prog.name||"Camille";
+const SCEN=[
+ {t:"Se apresentar",d:"Uma estudante francesa puxa conversa com você na faculdade.",rec:2,s:[
+  ["Salut ! Je m'appelle Léa. Et toi, tu t'appelles comment ?","Oi! Eu me chamo Léa. E você, como se chama?","Diga o seu nome.",()=>`Je m'appelle ${NM()}.`],
+  ["Enchantée ! Tu es française ?","Prazer! Você é francesa?","Diga que não, que é brasileira.","Non, je suis brésilienne."],
+  ["Ah, super ! Tu habites où ?","Ah, que legal! Onde você mora?","Diga que mora no Brasil.","J'habite au Brésil."],
+  ["Tu es étudiante ?","Você é estudante?","Diga que sim, que é estudante.","Oui, je suis étudiante."]],end:["Moi aussi ! À bientôt !","Eu também! Até logo!"]},
+ {t:"No café em Paris",d:"Peça um café, um croissant e depois a conta.",rec:10,s:[
+  ["Bonjour madame ! Qu'est-ce que vous voulez ?","Bom dia, senhora! O que deseja?","Peça um café, por favor.","Je voudrais un café, s'il vous plaît."],
+  ["Avec du sucre ?","Com açúcar?","Diga que sem açúcar, obrigada.","Sans sucre, merci."],
+  ["Et avec ça ?","E o que mais?","Peça um croissant.","Un croissant, s'il vous plaît."],
+  ["Voilà ! Bon appétit !","Aqui está! Bom apetite!","Peça a conta.","L'addition, s'il vous plaît."]],end:["Ça fait cinq euros. Merci, au revoir !","São cinco euros. Obrigado, tchau!"]},
+ {t:"Pedir direção",d:"Você está perdida e procura a estação de trem.",rec:15,s:[
+  ["Bonjour ! Je peux vous aider ?","Olá! Posso ajudar?","Pergunte onde fica a estação.","Oui, où est la gare, s'il vous plaît ?"],
+  ["C'est tout droit, puis à gauche.","É em frente, depois à esquerda.","Pergunte se é perto daqui.","C'est près d'ici ?"],
+  ["Oui, à cinq minutes à pied.","Sim, a cinco minutos a pé.","Agradeça muito.","Merci beaucoup !"]],end:["De rien ! Bonne journée !","De nada! Bom dia!"]},
+ {t:"Falar da rotina",d:"Uma colega francesa quer saber como é o seu dia.",rec:18,s:[
+  ["Tu te lèves à quelle heure le matin ?","A que horas você se levanta de manhã?","Diga que se levanta às seis.","Je me lève à six heures."],
+  ["Et tu travailles ?","E você trabalha?","Diga que trabalha de dia e estuda à noite.","Je travaille le jour et j'étudie le soir."],
+  ["Tu dînes à quelle heure ?","A que horas você janta?","Diga que janta às oito.","Je dîne à huit heures."]],end:["Quelle journée ! Bon courage !","Que dia! Força!"]},
+ {t:"Planos de viagem",d:"Conte para um amigo francês seus planos de visitar a França.",rec:20,s:[
+  ["Tu vas visiter la France un jour ?","Você vai visitar a França um dia?","Diga que sim, que vai visitar a França.","Oui, je vais visiter la France."],
+  ["Super ! Tu vas aller à Paris ?","Que legal! Você vai a Paris?","Diga que sim, que vai visitar Paris.","Oui, je vais visiter Paris."],
+  ["Et tu parles français ?","E você fala francês?","Diga que está aprendendo francês.","J'apprends le français."]],end:["Bravo ! À bientôt en France !","Parabéns! Até breve na França!"]}];
+function wscore(target,heard){const q=z=>z.replace(/'/g,"");const tw=norm(target).replace(/-/g," ").split(" ").filter(Boolean),hw=norm(heard).replace(/-/g," ").split(" ").filter(Boolean);
+ const ok=tw.map(x=>hw.some(h=>q(h)===q(x)||(x.length>3&&lev(q(h),q(x))<=1)));return{tw,ok,sc:Math.round(ok.filter(Boolean).length/Math.max(1,tw.length)*100)}}
+function runChat(){
+ const done=Math.min(S.prog.lesson,L.length);
+ win("Conversar",`<p>Escolha uma cena. O personagem fala, você responde (escrevendo${dict?" ou falando":""}) e o app mostra a resposta-modelo com áudio.</p><div class="scen">${SCEN.map((c,i)=>`<button data-sc="${i}"><b>${esc(c.t)}</b><small>${esc(c.d)}${done<c.rec?` · melhor depois da lição ${c.rec}`:""}</small></button>`).join("")}</div>
+ <div class="row"><button class="btn alt" id="chm">Conversei ou escrevi fora do app (só marcar)</button></div>`);
+ $("wb").querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>chat(SCEN[+b.dataset.sc]));
+ $("chm").onclick=()=>{mark("con");close()};
+}
+function chat(sc){
+ const hist=[];let i=0,on=false,tot=0,waiting=true;
+ const line=n=>{const x=sc.s[n];return{fr:x[0],pt:x[1],task:x[2],model:typeof x[3]==="function"?x[3]():x[3]}};
+ hist.push({who:"ai",fr:sc.s[0][0],pt:sc.s[0][1]});
+ const draw=()=>{
+  const fin=i>=sc.s.length;
+  $("wb").innerHTML=`<p class="mut" style="margin-top:0">${esc(sc.d)}</p><div class="chat">${hist.map(m=>m.who==="ai"?`<div class="msg ai"><b>${esc(m.fr)}</b> <button class="say" style="min-height:32px;padding:2px 10px" data-say="${esc(m.fr)}" data-rate=".85">${ic("spk")}</button><small>${esc(m.pt)}</small></div>`:m.who==="me"?`<div class="msg me">${esc(m.t)}</div>`:`<div class="fix">${m.h}</div>`).join("")}</div>
+  ${fin?`<div class="tip" style="margin-top:12px"><b>Cena concluída!</b> Média ${Math.round(tot/sc.s.length)}%. Refaça amanhã para fixar.</div><div class="row"><button class="btn" id="chn">Outra cena</button></div>`
+  :`<div class="tip" style="margin-top:12px"><b>Sua vez:</b> ${esc(line(i).task)}</div><div class="send">${dict?`<button class="iconb" id="cmic" aria-label="Falar">${ic("mic")}</button>`:""}<input class="ans" id="cin" placeholder="Responda em francês…" autocomplete="off" lang="fr"><button class="btn" id="cgo">Enviar</button></div><div class="row"><button class="btn alt" id="chint">Não sei: ver a resposta</button></div>`}`;
+  const w=$("wb");w.scrollTop=w.scrollHeight;
+  if(fin){$("chn").onclick=runChat;return}
+  $("cgo").onclick=()=>send(false);$("chint").onclick=()=>send(true);$("cin").onkeydown=e=>{if(e.key==="Enter")send(false)};
+  if(dict)$("cmic").onclick=()=>{if(on){dict.stop();return}let base=$("cin").value;dictH={partial:t=>{$("cin").value=(base+" "+t).trim()},final:t=>{base=(base+" "+t).trim();$("cin").value=base},state:st=>{on=st==="listening";$("cmic")?.classList.toggle("on",on)}};dict.start().catch(()=>{})};
+ };
+ win(`Conversa · ${sc.t}`,"");draw();speak(sc.s[0][0],.85);
+ function send(skip){
+  const t=$("cin").value.trim();if(!t&&!skip)return;const L1=line(i);
+  if(t)hist.push({who:"me",t});
+  const r=wscore(L1.model,t);tot+=skip&&!t?0:r.sc;
+  hist.push({who:"fix",h:`${t?`<b>${r.sc>=80?"Muito bem!":r.sc>=50?"Quase!":"Compare com o modelo:"}</b> `:""}Resposta-modelo: <b>${esc(L1.model)}</b> <button class="say" style="min-height:32px;padding:2px 10px" data-say="${esc(L1.model)}" data-rate=".85">${ic("spk")}</button>${t?`<div class="words">${r.tw.map((x,k)=>`<span class="${r.ok[k]?"y":"n"}">${esc(x)}</span>`).join("")}</div>`:""}`});
+  i++;
+  if(i<sc.s.length){hist.push({who:"ai",fr:sc.s[i][0],pt:sc.s[i][1]});draw();speak(sc.s[i][0],.85)}
+  else{hist.push({who:"ai",fr:sc.end[0],pt:sc.end[1]});mark("con");draw();speak(sc.end[0],.85)}
+ }
+}
+
+/* ---------- caderno de imersão ---------- */
+const NQ={fil:"Qual filme, série ou vídeo?",pod:"Qual podcast ou episódio?",mus:"Qual música?",lei:"O que você leu?"};
+function openNote(a){
+ win(AN[a],`<label class="l" for="nt">${NQ[a]}</label><input class="ans" id="nt" placeholder="Ex.: Ratatouille, 15 min" autocomplete="off">
+ <label class="l">Palavras que você pegou (até 3, opcional)</label><p class="mut" style="margin:0;font-size:14px">Elas viram cartões na sua revisão espaçada.</p>
+ ${[0,1,2].map(i=>`<div class="nw"><input class="ans" id="nf${i}" placeholder="em francês" lang="fr" autocomplete="off"><input class="ans" id="np${i}" placeholder="significado" autocomplete="off"></div>`).join("")}
+ <div class="row"><button class="btn g" id="nsave">Salvar e marcar</button>${has(a)?`<button class="btn alt" id="nun">Desmarcar hoje</button>`:""}<button class="btn alt" id="nbk">Ver caderno</button></div>`);
+ $("nsave").onclick=()=>{const w=[0,1,2].map(i=>[$("nf"+i).value.trim(),$("np"+i).value.trim()]).filter(x=>x[0]&&x[1]);const ti=$("nt").value.trim();const d=day();
+  if(ti||w.length){(d.n=d.n||[]).push({a,ti,w});w.forEach((x,i)=>{S.srs[`n:${Date.now()}:${i}`]={b:0,d:addD(today(),1),t:Date.now(),fr:x[0],pt:x[1]}});save("srs")}
+  mark(a);close()};
+ if($("nun"))$("nun").onclick=()=>{unmark(a);close()};
+ $("nbk").onclick=runCaderno;$("nt").focus();
+}
+function runCaderno(){
+ const all=Object.entries(S.days).flatMap(([k,d])=>(d.n||[]).map(n=>({k,...n}))).sort((x,y)=>x.k<y.k?1:-1);
+ win("Caderno de imersão",all.length?`<p class="mut">${all.length} registros. As palavras anotadas estão na revisão espaçada.</p><div class="notes">${all.map(n=>`<div><b>${esc(pd(n.k).toLocaleDateString("pt-BR",{day:"numeric",month:"short"}))} · ${esc(AN[n.a]||"")}</b>${n.ti?`: ${esc(n.ti)}`:""}${n.w?.length?`<br>${n.w.map(x=>`${esc(x[0])} = ${esc(x[1])}`).join(" · ")}`:""}</div>`).join("")}</div>`:`<p class="big" style="font-size:26px">Caderno vazio</p><p>Quando marcar um filme, podcast, música ou leitura, anote o nome e as palavras que pegou. Tudo aparece aqui.</p>`);
+}
+
+/* ---------- semana + conquistas ---------- */
+function stats(){
+ const ks=Object.keys(S.days).filter(k=>S.days[k].a?.length).sort();let best=0,run=0;ks.forEach((k,i)=>{run=i&&addD(ks[i-1],1)===k?run+1:1;best=Math.max(best,run)});
+ const cnt=a=>Object.values(S.days).filter(d=>d.a?.includes(a)).length;
+ return{days:ks.length,best,lessons:Math.min(S.prog.lesson,L.length),cards:Object.keys(S.srs).length,eight:Object.values(S.days).some(d=>d.exam>=8),full:Object.values(S.days).some(d=>(d.a?.length||0)>=6),fil:cnt("fil"),ear:Object.values(S.days).filter(d=>d.a?.some(x=>x==="pod"||x==="mus")).length,chat:cnt("chat")+cnt("con"),pron:S.prog.pron||0,notes:Object.values(S.days).reduce((s,d)=>s+(d.n?.length||0),0)}
+}
+const BADGES=[["Premier pas","Primeiro dia de estudo","fire",s=>s.days>=1],["3 jours","3 dias seguidos","fire",s=>s.best>=3],["Une semaine","7 dias seguidos","fire",s=>s.best>=7],["Un mois","30 dias seguidos","fire",s=>s.best>=30],["Note parfaite","Tirou 8/8 numa prova","exa",s=>s.eight],["Dia completo","6+ atividades num dia","trophy",s=>s.full],["5 lições","5 lições concluídas","voc",s=>s.lessons>=5],["10 lições","10 lições concluídas","voc",s=>s.lessons>=10],["Trilha A0","Todas as 20 lições","trophy",s=>s.lessons>=20],["50 cartões","50 palavras na revisão","rev",s=>s.cards>=50],["Boca francesa","Pronúncia com 90%+","mic",s=>s.pron>=90],["Cinéfila","5 dias com filme ou série","fil",s=>s.fil>=5],["Ouvido afiado","5 dias com podcast ou música","mus",s=>s.ear>=5],["Bavarde","5 dias conversando","con",s=>s.chat>=5],["Caderninho","10 registros no caderno","lei",s=>s.notes>=10]];
+let toastQ=[];
+function renderWeek(){
+ const t=pd(today()),mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
+ const wd=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return ds(d)});
+ const dd=wd.map(k=>S.days[k]),studied=dd.filter(d=>d?.a?.length).length,acts=dd.reduce((s,d)=>s+(d?.a?.length||0),0),passes=dd.filter(d=>d?.pass).length;
+ const weak=Object.entries(S.srs).filter(([k,c])=>c.m>0).sort((a,b)=>b[1].m-a[1].m).slice(0,4).map(([k])=>cardText(k));
+ $("week").innerHTML=`<div class="wk">${wd.map((k,i)=>`<div><i data-l="${lvl(S.days[k]?.a?.length||0)}"></i>${["seg","ter","qua","qui","sex","sáb","dom"][i]}</div>`).join("")}</div>
+ <div class="calstats" style="margin-top:0"><div><b>${studied}/7</b><small>dias estudados</small></div><div><b>${acts}</b><small>atividades</small></div><div><b>${passes}</b><small>provas aprovadas</small></div></div>
+ <p style="margin:14px 0 0"><b>Palavras que mais escapam:</b></p>${weak.length?`<div class="weak">${weak.map(w=>sayBtn(w.fr,`${w.fr} = ${w.pt}`,.85)).join("")}</div>`:`<p class="mut" style="margin:2px 0 0">Nenhuma ainda. Elas aparecem aqui quando você erra na revisão ou na prova.</p>`}
+ <p class="mut" style="margin:12px 0 0;font-size:14px">${studied>=5?"Semana forte! Mantenha o ritmo.":studied>=3?"Boa semana. Tente não pular dois dias seguidos.":"Semana devagar: 15 minutos hoje já mudam o quadro."}</p>`;
+ const s=stats();let got=0;
+ $("badges").innerHTML=BADGES.map(([n,d,i,f])=>{const ok=f(s);if(ok)got++;return`<div class="bd ${ok?"":"off"}"><i>${ic(i,ok?"#7a4a00":"#7f93ad")}</i><b>${n}</b><small>${d}</small></div>`}).join("");
+ $("bcount").textContent=`${got}/${BADGES.length}`;
+ let seen=null;try{seen=JSON.parse(localStorage.getItem("mvf-b")||"null")}catch(e){}
+ const now=BADGES.filter(b=>b[3](s)).map(b=>b[0]);
+ if(seen){now.filter(n=>!seen.includes(n)).forEach(n=>toastQ.push(n));if(toastQ.length&&!showToast.on)showToast()}
+ try{localStorage.setItem("mvf-b",JSON.stringify(now))}catch(e){}
+}
+function showToast(){const n=toastQ.shift();if(!n){showToast.on=false;return}showToast.on=true;$("toastT").textContent=n;$("toast").classList.add("on");setTimeout(()=>{$("toast").classList.remove("on");setTimeout(showToast,500)},3500)}
+
+/* ---------- foto e nome ---------- */
+const DEFAV="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2NmZTNmNyIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjgyIiByPSIzOCIgZmlsbD0iIzdmYTlkNiIvPjxwYXRoIGQ9Ik0zMCAyMDBjNi00OCAzNi03MiA3MC03MnM2NCAyNCA3MCA3MnoiIGZpbGw9IiM3ZmE5ZDYiLz48dGV4dCB4PSIxMDAiIHk9IjE4NiIgZm9udC1mYW1pbHk9Ik51bml0byxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iODAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj50b3F1ZSBwYXJhIHDDtHIgc3VhIGZvdG88L3RleHQ+PC9zdmc+";
+const setAv=()=>{let u=null;try{u=localStorage.getItem("mvf-photo")}catch(e){}$("por").src=u||DEFAV};
+$("porB").onclick=()=>$("porF").click();
+$("porF").onchange=()=>{const f=$("porF").files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=240;const m=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);try{localStorage.setItem("mvf-photo",c.toDataURL("image/jpeg",.85))}catch(e){}setAv();URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+$("nmB").onclick=()=>{win("Seu nome",`<input class="ans" id="nmI" maxlength="24" autocomplete="given-name" placeholder="Como quer ser chamada?" value="${esc(S.prog.name||"")}"><div class="row"><button class="btn" id="nmS">Salvar</button></div>`);const sv=()=>{S.prog.name=$("nmI").value.trim();save("prog");close()};$("nmS").onclick=sv;$("nmI").onkeydown=e=>{if(e.key==="Enter")sv()};$("nmI").focus()};
+const _r=render;render=function(){_r();$("nm").textContent=S.prog.name||"Seu nome";$("por").alt=S.prog.name?`Foto de ${S.prog.name}`:"Sua foto"};
+setAv();
+render();
+initDb();
+setTimeout(()=>{if($("sync").textContent==="Carregando…")setSync("Salvo só neste aparelho")},15000);
+window.__T={S,L,buildExam,render,mark,lvl};
+}
+</script>
+</body>
+</html>
