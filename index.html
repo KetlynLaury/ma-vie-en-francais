@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Habit tracker de estudos de francês com visual de jogo de simulação de vida: barras de necessidades, balões de pensamento e botões de interação. Tem um calendário de quadradinhos que escurece conforme as atividades do dia, aula diária encadeada para iniciantes, revisão espaçada, shadowing com áudio e uma prova no fim do dia. Também tem roteiros de conversa, conferência de pronúncia pelo microfone, caderno de imersão, resumo da semana e conquistas. Parecido com um gráfico de contribuições e com um app de idiomas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eaf4fd,#0b1730);--sky:light-dark(linear-gradient(180deg,#2f7fd6 0%,#62b3f2 55%,#a8dcff 100%),linear-gradient(180deg,#0a1a3a 0%,#173a6e 60%,#22508c 100%));--panel:light-dark(#ffffff,#132a4d);--panel2:light-dark(#f2f7fd,#1b355e);--ink:light-dark(#18304f,#e8f1ff);--soft:light-dark(#5a6f8c,#9fb6d6);--blue:light-dark(#1f63c6,#7db8ff);--line:light-dark(#d6e3f2,#2a4673);--c0:light-dark(#e3ebf5,#1f3558);--c1:#c8f0a0;--c2:#8fd65c;--c3:#4aa82c;--c4:#1d6a14;--good:#3fb52a;--mid:#f0b429;--bad:#d9362b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -70,7 +70,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd23f;outline-offse
    <div class="sim">
     <svg class="croi" viewBox="0 0 70 46" aria-hidden="true"><path d="M4 34C8 14 24 4 35 4s27 10 31 30c-6-6-12-8-17-8-4 0-9 2-14 2s-10-2-14-2c-5 0-11 2-17 8z" fill="#f2b33d" stroke="#b9741a" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 9c2 6 3 12 3 17M35 5v23M48 9c-2 6-3 12-3 17" stroke="#b9741a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
     <button id="porB" aria-label="Trocar foto" style="display:block;margin:0 auto;padding:0;border-radius:50%"><img class="por" id="por" alt="Sua foto" src=""></button><input type="file" id="porF" accept="image/*" hidden>
-    <div class="bub a" id="bubA"></div><div class="bub b" id="bubB"></div>
+    <button class="nbB" id="nbB" aria-label="Abrir meu caderno"><svg viewBox="0 0 78 70"><path d="M8 4h62a6 6 0 0 1 6 6v38a6 6 0 0 1-6 6H30l-12 12v-12H8a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z" fill="#fff" stroke="#c7d8f2" stroke-width="2"/><rect x="24" y="12" width="32" height="34" rx="4" fill="#3fa84a"/><rect x="29" y="12" width="27" height="34" rx="3" fill="#5cc45a"/><rect x="34" y="20" width="17" height="6" rx="2" fill="#fff"/><path d="M24 17h-3M24 23h-3M24 29h-3M24 35h-3M24 41h-3" stroke="#18304f" stroke-width="2.4" stroke-linecap="round"/></svg></button><div class="bub a" id="bubA"></div><div class="bub b" id="bubB"></div>
     <button class="name" id="nmB"><span id="nm">Seu nome</span> · <span id="lvl">A0</span></button>
    </div>
    <div class="col r" id="colR"></div>
@@ -209,6 +209,69 @@ label.l{display:block;font-weight:800;margin-top:12px}
 .toast.on{transform:none}.toast .mh{background:#3fb52a;color:#fff;font-weight:900;font-size:13px;padding:4px 12px}.toast p{margin:0;padding:8px 12px;font-weight:800}
 </style>
 <div class="toast" id="toast" role="status"><div class="mh">Conquista desbloqueada!</div><p id="toastT"></p></div>
+
+<style>
+.nbB{position:absolute;top:-6px;right:-18px;width:78px;height:70px;z-index:3;animation:bob 3s ease-in-out infinite .6s;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2));cursor:pointer;border:0;background:none;padding:0}
+.nbB svg{width:100%;height:100%}
+@media(max-width:820px){.nbB{right:-4px;width:64px;height:58px}}
+.nb{position:fixed;inset:0;z-index:40;display:none;background:linear-gradient(180deg,#2f7fd6 0%,#7cc4f5 60%,#bfe6ff 100%);overflow:hidden}
+.nb.on{display:block}
+.nb::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-50px;height:110px;background:#7cc95a;border-radius:50% 50% 0 0;z-index:0}
+.nbw{position:relative;z-index:1;height:100%;max-width:1240px;margin:0 auto;padding:14px;display:grid;grid-template-columns:64px minmax(0,1fr) 300px;gap:14px}
+.nbr{background:#3fa84a;border-radius:24px;display:flex;flex-direction:column;align-items:center;padding:14px 0;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.nbh{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;border:0;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.nbh svg{width:24px;height:24px}
+.nbp{position:relative;background:#fff;border:6px solid #8fd65c;border-radius:24px;overflow:auto;padding:22px 26px 40px 52px;box-shadow:0 8px 0 rgba(0,0,0,.12);background-image:linear-gradient(90deg,transparent 38px,#f4a3a3 38px,#f4a3a3 40px,transparent 40px),repeating-linear-gradient(180deg,transparent 0 31px,#c7d8f2 31px 32px);background-attachment:local;color:#18304f}
+.nbp h2{font-size:clamp(26px,3.4vw,36px);color:#1f63c6;margin:0 0 4px}
+.nbp h3{color:#2f8a2a;font-size:19px;margin:20px 0 6px}
+.nbp .mut{color:#5a6f8c}
+.nbp .say{background:#e4f0fd;color:#1f4f99}
+.nbt{width:100%;min-height:256px;border:0;background:transparent;resize:vertical;font:500 24px/32px Caveat,"Comic Sans MS",cursive;color:#1b3a6b;padding:0;outline:none;background-image:repeating-linear-gradient(180deg,transparent 0 31px,#c7d8f2 31px 32px)}
+.nbt:focus-visible{outline:3px solid #ffd23f}
+.vl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.vl div{display:flex;align-items:center;gap:6px;min-height:32px;font-size:17px}
+.vl b{color:#18304f}.vl span{color:#5a6f8c}
+.vl button{flex:none;width:30px;height:30px;border-radius:50%;background:#e4f0fd;border:0;display:grid;place-items:center;cursor:pointer}.vl button svg{width:16px;height:16px}
+@media(max-width:600px){.vl{grid-template-columns:1fr}}
+.imgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.imgs figure{margin:0;position:relative;width:140px;height:140px;border-radius:14px;overflow:hidden;background:#eef4fb;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.imgs img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.imgs figure button{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-weight:900;cursor:pointer}
+.addimg{width:140px;height:140px;border-radius:14px;border:3px dashed #8fd65c;background:#f3fbec;color:#2f8a2a;font-weight:900;cursor:pointer;font:inherit;font-weight:900}
+.nbs{display:flex;flex-direction:column;gap:10px;min-height:0}
+.nbs .tab{align-self:flex-start;background:#ffd23f;color:#5a3d00;border-radius:999px;padding:6px 18px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.nbl{background:#fff;border-radius:22px;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 0 rgba(0,0,0,.12);flex:1;min-height:0}
+.nbl button{text-align:left;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:#e6f5d8;color:#22661a;font:inherit;font-weight:800;cursor:pointer}
+.nbl button.on{background:#3fa84a;color:#fff}
+.nbl button.g{background:#fff2b8;color:#6b4a00}.nbl button.g.on{background:#f0b429;color:#3d2a00}
+.nbl button.lk{background:#eef2f7;color:#8a9bb2}
+.nbl small{display:block;font-weight:700;opacity:.8;font-size:12px}
+.nbsave{font-size:13px;color:#5a6f8c;margin-top:6px;min-height:18px}
+@media(max-width:900px){.nbw{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr);padding:10px;gap:10px}.nbr{flex-direction:row;padding:6px 10px;border-radius:18px;gap:10px;justify-content:flex-start}.nbr b{color:#fff;font-weight:900}.nbr{order:1}.nbs{order:2}.nbp{order:3}.nbl{flex-direction:row;overflow-x:auto;padding:8px;border-radius:18px;flex:none}.nbl button{flex:none;white-space:nowrap}.nbs .tab{display:none}.nbp{padding:18px 16px 40px 46px}}
+.zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px}.zoom.on{display:flex}.zoom img{max-width:100%;max-height:100%;border-radius:12px}
+.gb{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.gbtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.gbtop button{border:0;background:#e4f0fd;color:#1f4f99;border-radius:16px;padding:8px 12px;font:inherit;font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px}
+.gbtop button svg{width:28px;height:28px}.gbtop button.on{background:#1f63c6;color:#fff}
+.gbart{border-radius:18px;overflow:hidden;border:4px solid #18304f;background:#bfe6ff;aspect-ratio:4/3;max-height:300px;justify-self:center;width:100%;max-width:400px}
+.gbart svg{width:100%;height:100%;display:block}
+.gbl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gbl li{display:grid;grid-template-columns:26px 54px minmax(0,1fr);gap:10px;align-items:center;background:#f2f7fd;border-radius:14px;padding:6px 10px;cursor:pointer;border:2px solid transparent}
+.gbl li.on{border-color:#1f63c6;background:#e4f0fd}
+.gbl li>span{width:24px;height:24px;border-radius:50%;background:#18304f;color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center}
+.gbl li.on>span{background:#1f63c6}
+.gbl .th{width:54px;height:40px;border-radius:8px;overflow:hidden}.gbl .th svg{width:100%;height:100%}
+.gbl b{display:block;font-size:17px;color:#18304f}.gbl small{display:block;color:#5a6f8c;font-size:14px}
+.gbl li.on b{color:#1f63c6}
+.scs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:10px}
+.scs button{text-align:left;border:0;border-radius:16px;overflow:hidden;background:#f2f7fd;padding:0;cursor:pointer;font:inherit;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.scs button div{aspect-ratio:4/3}.scs button div svg{width:100%;height:100%;display:block}
+.scs b{display:block;padding:8px 12px 0;color:#18304f}.scs small{display:block;padding:0 12px 10px;color:#5a6f8c}
+.scs button.lk{opacity:.55;cursor:default}
+@media(max-width:600px){.gbtop{grid-template-columns:1fr 1fr}.gbart{grid-column:1/-1;grid-row:1}}
+.lvlA{display:inline-block;background:#18304f;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:900;margin-bottom:6px}
+</style>
+
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="win"><div class="wh"><h3 id="wt"></h3><button class="x" id="wx" aria-label="Fechar">×</button></div><div class="wb" id="wb"></div></div></div>
 
 <script>
@@ -259,7 +322,7 @@ let S={prog:{lesson:0,points:0,start:today()},srs:{},days:{}};
 try{const c=JSON.parse(localStorage.getItem("mvf")||"null");if(c&&c.prog)S=c}catch(e){}
 const SB_URL="https://kmcqdbsykgxxkobmsbko.supabase.co",SB_KEY="sb_publishable_6rvJ0uASQn4bPvGoUnEN9Q_-tMye8bE";let loaded=false;const dirty=new Set();
 const cache=()=>{try{localStorage.setItem("mvf",JSON.stringify(S))}catch(e){}};
-function docOf(id){return id==="prog"?S.prog:id==="srs"?{c:S.srs}:S.days[id.slice(2)]}
+function docOf(id){return id==="notes"?S.notes:id==="prog"?S.prog:id==="srs"?{c:S.srs}:S.days[id.slice(2)]}
 const busy={};
 let sb=null,uid=null,email="";
 async function flush(){if(!loaded||!sb||!uid||flush.b)return;const ids=[...dirty];if(!ids.length)return;dirty.clear();flush.b=1;
@@ -271,6 +334,7 @@ function mergeDay(a,b){if(!a)return b;if(!b)return a;const nn=[...(a.n||[]),...(
 function mergeIn(id,data){
  if(id==="prog"){S.prog={lesson:Math.max(S.prog.lesson,data.lesson||0),points:Math.max(S.prog.points,data.points||0),start:[S.prog.start,data.start||S.prog.start].sort()[0],pron:Math.max(S.prog.pron||0,data.pron||0),vday:(data.vt||0)>(S.prog.vt||0)?(data.vday||null):(S.prog.vday||null),vt:Math.max(S.prog.vt||0,data.vt||0),name:S.prog.name||data.name||""}}
  else if(id==="srs"){const c=data.c||{};for(const k in c){if(!S.srs[k]||(c[k].t||0)>(S.srs[k].t||0))S.srs[k]=c[k]}}
+ else if(id==="notes"){S.notes=S.notes||{};for(const k in data){if(!S.notes[k]||(data[k].u||0)>(S.notes[k].u||0))S.notes[k]=data[k]}}
  else if(id.startsWith("d-")){const k=id.slice(2);S.days[k]=mergeDay(S.days[k],data)}
 }
 const setSync=t=>{$("sync").textContent=t};
@@ -278,7 +342,7 @@ $("sync").onclick=()=>openAccount();
 async function pull(){const{data,error}=await sb.from("docs").select("id,data");if(error)throw error;(data||[]).forEach(r=>mergeIn(r.id,r.data||{}));cache()}
 async function startSync(user){
  if(uid===user.id)return;uid=user.id;email=user.email||"";try{isOwner=(await sha(email.trim().toLowerCase()))===OWNER_H}catch(e){isOwner=false}setSync("Sincronizando…");
- try{await pull();loaded=true;dirty.add("prog");dirty.add("srs");Object.keys(S.days).forEach(k=>dirty.add("d-"+k));render();await flush();setSync("Sincronizado")}
+ try{await pull();loaded=true;dirty.add("prog");dirty.add("srs");if(S.notes&&Object.keys(S.notes).length)dirty.add("notes");Object.keys(S.days).forEach(k=>dirty.add("d-"+k));render();await flush();setSync("Sincronizado")}
  catch(e){setSync("Erro ao sincronizar")}
 }
 async function initDb(){
@@ -601,6 +665,225 @@ function renderWeek(){
  try{localStorage.setItem("mvf-b",JSON.stringify(now))}catch(e){}
 }
 function showToast(){const n=toastQ.shift();if(!n){showToast.on=false;return}showToast.on=true;$("toastT").textContent=n;$("toast").classList.add("on");setTimeout(()=>{$("toast").classList.remove("on");setTimeout(showToast,500)},3500)}
+
+
+/* ---------- ilustrações do gibi ---------- */
+const ART={
+ bg:{day:'<rect width="120" height="90" fill="#9ed8ff"/><circle cx="20" cy="16" r="9" fill="#fff" opacity=".85"/><circle cx="29" cy="16" r="7" fill="#fff" opacity=".85"/><rect y="70" width="120" height="20" fill="#7cc95a"/>',
+  in:'<rect width="120" height="90" fill="#fbe3c4"/><rect x="8" y="10" width="26" height="22" rx="3" fill="#bfe6ff" stroke="#c98a4b" stroke-width="2"/><rect y="70" width="120" height="20" fill="#d9a066"/>',
+  night:'<rect width="120" height="90" fill="#1b2f5e"/><circle cx="14" cy="12" r="1.2" fill="#fff"/><circle cx="40" cy="8" r="1" fill="#fff"/><circle cx="104" cy="18" r="1.3" fill="#fff"/><rect y="70" width="120" height="20" fill="#2f5a35"/>',
+  rain:'<rect width="120" height="90" fill="#8fa9c4"/><rect y="70" width="120" height="20" fill="#5f9a4a"/>',
+  city:'<rect width="120" height="90" fill="#9ed8ff"/><rect x="2" y="34" width="16" height="36" fill="#c9d6e8"/><rect x="20" y="24" width="12" height="46" fill="#b6c6dd"/><rect x="96" y="30" width="20" height="40" fill="#c9d6e8"/><rect y="70" width="120" height="20" fill="#a5adb8"/>'},
+ person(x,who,mood){const skin=who==="lea"?"#f6d3b3":"#d9a27a",hair=who==="lea"?"#e0662a":"#2e1a10",shirt=who==="lea"?"#3fa84a":"#1f63c6";
+  const eyes=mood==="tired"?`<path d="M${x-5} 44h3M${x+2} 44h3" stroke="#18304f" stroke-width="1.4"/>`:`<circle cx="${x-3.5}" cy="44" r="1.4" fill="#18304f"/><circle cx="${x+3.5}" cy="44" r="1.4" fill="#18304f"/>`;
+  const mouth=mood==="sad"||mood==="tired"?`<path d="M${x-3} 50q3 -2 6 0" stroke="#7a3b2a" stroke-width="1.3" fill="none"/>`:`<path d="M${x-3.5} 48.5q3.5 3.5 7 0" stroke="#7a3b2a" stroke-width="1.4" fill="none"/>`;
+  const hairB=who==="lea"?`<circle cx="${x}" cy="30" r="5" fill="${hair}"/><path d="M${x-11} 44q0-13 11-13q11 0 11 13q-3-7-11-8q-8 1-11 8z" fill="${hair}"/>`:`<path d="M${x-12} 62q-1-30 12-30q13 0 12 30l-4 0q1-14-2-20q-6 4-12 2q-2 6-2 18z" fill="${hair}"/>`;
+  const arm=mood==="wave"?`<path d="M${x+10} 60l9 -14" stroke="${skin}" stroke-width="5" stroke-linecap="round"/>`:mood==="point"?`<path d="M${x+10} 62l12 -4" stroke="${skin}" stroke-width="5" stroke-linecap="round"/>`:"";
+  return `<rect x="${x-12}" y="56" width="24" height="26" rx="10" fill="${shirt}"/>${arm}${hairB}<circle cx="${x}" cy="44" r="10" fill="${skin}"/>${who==="lea"?`<path d="M${x-10} 41q4-8 10-8q7 0 10 8q-6-4-10-4q-5 0-10 4z" fill="${hair}"/>`:`<path d="M${x-10} 42q2-9 10-9q8 0 10 9q-5-5-10-4q-6-1-10 4z" fill="${hair}"/>`}${eyes}${mouth}`},
+ prop(k,cx,cy,a){const P={
+  heart:`<path d="M${cx} ${cy+12}l-12-12a7 7 0 0 1 12-8a7 7 0 0 1 12 8z" fill="#e8453c"/>`,
+  star:`<path d="M${cx} ${cy-14}l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#ffd23f" stroke="#c98a00" stroke-width="1.5"/>`,
+  sun:`<circle cx="${cx}" cy="${cy}" r="10" fill="#ffd23f"/><path d="M${cx} ${cy-16}v-4M${cx} ${cy+16}v4M${cx-16} ${cy}h-4M${cx+16} ${cy}h4M${cx-11} ${cy-11}l-3-3M${cx+11} ${cy+11}l3 3M${cx+11} ${cy-11}l3-3M${cx-11} ${cy+11}l-3 3" stroke="#f0a020" stroke-width="2.5" stroke-linecap="round"/>`,
+  rain:`<path d="M${cx-16} ${cy}a8 8 0 0 1 6-12a10 10 0 0 1 19 2a7 7 0 0 1 2 13h-24a6 6 0 0 1-3-3z" fill="#e8eef6"/><path d="M${cx-8} ${cy+8}l-2 6M${cx} ${cy+8}l-2 6M${cx+8} ${cy+8}l-2 6" stroke="#3b82d6" stroke-width="2.5" stroke-linecap="round"/>`,
+  moon:`<path d="M${cx+4} ${cy-14}a14 14 0 1 0 10 22a11 11 0 1 1 -10-22z" fill="#ffe680"/>`,
+  clock:`<circle cx="${cx}" cy="${cy}" r="14" fill="#fff" stroke="#18304f" stroke-width="2.5"/><path d="M${cx} ${cy}v-9M${cx} ${cy}l6 4" stroke="#18304f" stroke-width="2.5" stroke-linecap="round"/>${a?`<text x="${cx}" y="${cy+26}" font-size="9" font-weight="900" text-anchor="middle" fill="#18304f" font-family="Nunito,sans-serif">${a}</text>`:""}`,
+  num:`<circle cx="${cx}" cy="${cy}" r="15" fill="#fff" stroke="#e8453c" stroke-width="3"/><text x="${cx}" y="${cy+7}" font-size="19" font-weight="900" text-anchor="middle" fill="#18304f" font-family="Nunito,sans-serif">${a||1}</text>`,
+  coffee:`<path d="M${cx-11} ${cy-4}h20v12a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8z" fill="#fff" stroke="#18304f" stroke-width="2"/><path d="M${cx+9} ${cy}a5 5 0 0 1 0 9" stroke="#18304f" stroke-width="2" fill="none"/><path d="M${cx-4} ${cy-8}q-3-4 0-8M${cx+3} ${cy-8}q-3-4 0-8" stroke="#8a9bb2" stroke-width="2" fill="none"/>`,
+  croissant:`<path d="M${cx-16} ${cy+6}c3-12 10-18 16-18s13 6 16 18c-4-3-7-4-10-4-2 0-5 1-6 1s-4-1-6-1c-3 0-6 1-10 4z" fill="#f2b33d" stroke="#b9741a" stroke-width="1.8"/><path d="M${cx-6} ${cy-8}c1 4 2 7 2 10M${cx+6} ${cy-8}c-1 4-2 7-2 10" stroke="#b9741a" stroke-width="1.8" fill="none"/>`,
+  book:`<path d="M${cx-16} ${cy-8}q8-4 16 0q8-4 16 0v18q-8-4-16 0q-8-4-16 0z" fill="#fff" stroke="#1f63c6" stroke-width="2"/><path d="M${cx} ${cy-8}v18" stroke="#1f63c6" stroke-width="2"/>`,
+  dog:`<circle cx="${cx}" cy="${cy}" r="12" fill="#c98a4b"/><ellipse cx="${cx-12}" cy="${cy-2}" rx="4" ry="8" fill="#7a4a22"/><ellipse cx="${cx+12}" cy="${cy-2}" rx="4" ry="8" fill="#7a4a22"/><circle cx="${cx-4}" cy="${cy-2}" r="1.6" fill="#18304f"/><circle cx="${cx+4}" cy="${cy-2}" r="1.6" fill="#18304f"/><ellipse cx="${cx}" cy="${cy+5}" rx="3" ry="2" fill="#18304f"/>`,
+  cat:`<path d="M${cx-11} ${cy-6}l2-12 7 7zM${cx+11} ${cy-6}l-2-12-7 7z" fill="#8a8f98"/><circle cx="${cx}" cy="${cy}" r="12" fill="#8a8f98"/><circle cx="${cx-4}" cy="${cy-2}" r="1.8" fill="#ffd23f"/><circle cx="${cx+4}" cy="${cy-2}" r="1.8" fill="#ffd23f"/><path d="M${cx-2} ${cy+4}h4M${cx-12} ${cy+3}h-6M${cx+12} ${cy+3}h6" stroke="#18304f" stroke-width="1.2"/>`,
+  key:`<circle cx="${cx-8}" cy="${cy}" r="7" fill="none" stroke="#e0a800" stroke-width="3.5"/><path d="M${cx-1} ${cy}h16M${cx+11} ${cy}v6M${cx+6} ${cy}v4" stroke="#e0a800" stroke-width="3.5" stroke-linecap="round"/>`,
+  table:`<rect x="${cx-18}" y="${cy-2}" width="36" height="5" rx="2" fill="#a0602a"/><path d="M${cx-14} ${cy+3}v16M${cx+14} ${cy+3}v16" stroke="#a0602a" stroke-width="3.5"/>`,
+  chair:`<path d="M${cx-8} ${cy-16}v34M${cx+8} ${cy+2}v16M${cx-8} ${cy+2}h16" stroke="#a0602a" stroke-width="3.5" stroke-linecap="round"/>`,
+  dress:`<path d="M${cx-6} ${cy-14}h12l2 8 8 22h-32l8-22z" fill="${a||"#e8453c"}" stroke="#18304f" stroke-width="1.5"/>`,
+  map:`<path d="M${cx-18} ${cy-10}l12-4 12 4 12-4v22l-12 4-12-4-12 4z" fill="#fff6d6" stroke="#18304f" stroke-width="1.5"/><path d="M${cx-12} ${cy+6}q8-12 14-4t12-8" stroke="#e8453c" stroke-width="2" stroke-dasharray="3 2" fill="none"/>`,
+  arrow:`<path d="M${cx+14} ${cy+8}h-18v-14h-6l11-10 11 10h-6v8h8z" fill="#3fa84a" transform="${a==="l"?`scale(-1 1) translate(${-2*cx} 0)`:""}"/>`,
+  train:`<rect x="${cx-18}" y="${cy-12}" width="36" height="24" rx="6" fill="#e8453c"/><rect x="${cx-13}" y="${cy-7}" width="10" height="8" rx="2" fill="#bfe6ff"/><rect x="${cx+3}" y="${cy-7}" width="10" height="8" rx="2" fill="#bfe6ff"/><circle cx="${cx-9}" cy="${cy+13}" r="3.5" fill="#18304f"/><circle cx="${cx+9}" cy="${cy+13}" r="3.5" fill="#18304f"/>`,
+  bus:`<rect x="${cx-18}" y="${cy-12}" width="36" height="24" rx="5" fill="#ffd23f"/><rect x="${cx-14}" y="${cy-8}" width="28" height="8" rx="2" fill="#bfe6ff"/><circle cx="${cx-9}" cy="${cy+13}" r="3.5" fill="#18304f"/><circle cx="${cx+9}" cy="${cy+13}" r="3.5" fill="#18304f"/>`,
+  coins:`<circle cx="${cx-6}" cy="${cy+2}" r="10" fill="#ffd23f" stroke="#c98a00" stroke-width="2"/><circle cx="${cx+7}" cy="${cy-4}" r="10" fill="#ffd23f" stroke="#c98a00" stroke-width="2"/><text x="${cx+7}" y="${cy}" font-size="11" font-weight="900" text-anchor="middle" fill="#8a5a00" font-family="Nunito,sans-serif">€</text>`,
+  sugar:`<rect x="${cx-10}" y="${cy-10}" width="20" height="20" rx="3" fill="#fff" stroke="#8a9bb2" stroke-width="2"/><path d="M${cx-10} ${cy-10}l6-6h20l-6 6M${cx+10} ${cy+10}l6-6v-20" fill="#eef2f7" stroke="#8a9bb2" stroke-width="2"/>`,
+  music:`<path d="M${cx-4} ${cy+8}v-20l14-4v20" stroke="#18304f" stroke-width="2.5" fill="none"/><circle cx="${cx-8}" cy="${cy+9}" r="5" fill="#18304f"/><circle cx="${cx+6}" cy="${cy+5}" r="5" fill="#18304f"/>`,
+  phones:`<path d="M${cx-14} ${cy+6}v-6a14 14 0 0 1 28 0v6" stroke="#18304f" stroke-width="3" fill="none"/><rect x="${cx-18}" y="${cy+2}" width="8" height="12" rx="3" fill="#e8453c"/><rect x="${cx+10}" y="${cy+2}" width="8" height="12" rx="3" fill="#e8453c"/>`,
+  film:`<rect x="${cx-16}" y="${cy-6}" width="32" height="20" rx="2" fill="#18304f"/><path d="M${cx-16} ${cy-6}l30-8 2 6-30 8z" fill="#fff" stroke="#18304f" stroke-width="2"/>`,
+  bowl:`<path d="M${cx-16} ${cy}h32a16 14 0 0 1-32 0z" fill="#e8453c"/><ellipse cx="${cx}" cy="${cy}" rx="16" ry="3" fill="#c98a4b"/>`,
+  glass:`<path d="M${cx-9} ${cy-14}h18l-3 28h-12z" fill="#bfe6ff" stroke="#18304f" stroke-width="2"/><path d="M${cx-8} ${cy-4}h16" stroke="#3b82d6" stroke-width="2"/>`,
+  flag:`<rect x="${cx-18}" y="${cy-12}" width="36" height="24" rx="2" fill="#2fa84a"/><path d="M${cx} ${cy-9}l15 9-15 9-15-9z" fill="#ffd23f"/><circle cx="${cx}" cy="${cy}" r="5.5" fill="#1f4f99"/>`,
+  q:`<path d="M${cx-14} ${cy-14}h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-16l-8 6v-6h-4a4 4 0 0 1-4-4v-16a4 4 0 0 1 4-4z" fill="#fff" stroke="#18304f" stroke-width="2"/><text x="${cx}" y="${cy+6}" font-size="17" font-weight="900" text-anchor="middle" fill="#1f63c6" font-family="Nunito,sans-serif">${a||"?"}</text>`,
+  zzz:`<text x="${cx}" y="${cy}" font-size="16" font-weight="900" text-anchor="middle" fill="#1f63c6" font-family="Nunito,sans-serif">z Z z</text>`,
+  run:`<path d="M${cx-18} ${cy-6}h14M${cx-22} ${cy+2}h16M${cx-16} ${cy+10}h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M${cx+4} ${cy+12}l6-10 8 4" stroke="#18304f" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  tower:`<path d="M${cx} ${cy-26}l-12 44h6l6-18 6 18h6z" fill="#6b5a4a"/><path d="M${cx-8} ${cy}h16M${cx-4} ${cy-12}h8" stroke="#6b5a4a" stroke-width="3"/>`,
+  plate:`<ellipse cx="${cx}" cy="${cy+4}" rx="18" ry="7" fill="#fff" stroke="#8a9bb2" stroke-width="2"/><circle cx="${cx-4}" cy="${cy}" r="5" fill="#3fa84a"/><circle cx="${cx+5}" cy="${cy+1}" r="4" fill="#e8453c"/><path d="M${cx+24} ${cy-8}v18M${cx-24} ${cy-8}v18" stroke="#8a9bb2" stroke-width="2.5" stroke-linecap="round"/>`,
+  bag:`<path d="M${cx-12} ${cy-6}h24l3 22h-30z" fill="#ff7eb6"/><path d="M${cx-6} ${cy-6}q0-10 6-10t6 10" stroke="#18304f" stroke-width="2" fill="none"/>`,
+  phone:`<rect x="${cx-8}" y="${cy-14}" width="16" height="28" rx="3" fill="#18304f"/><rect x="${cx-6}" y="${cy-10}" width="12" height="18" rx="1" fill="#bfe6ff"/>`,
+  wave:"",talk:"",point:""};return P[k]||""},
+ draw(spec){const[who,prop,bg,arg]=(spec||"").split(":");let s=`<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${ART.bg[bg||"day"]||ART.bg.day}`;
+  const mood=["wave","tired","sad","point"].includes(prop)?prop:"";
+  const hasProp=prop&&!["wave","tired","sad","point","talk"].includes(prop);
+  if(who==="both"){s+=ART.person(32,"me",mood)+ART.person(88,"lea","");if(hasProp)s+=ART.prop(prop,60,26,arg)}
+  else if(who){s+=ART.person(hasProp?36:60,who,mood);if(hasProp)s+=ART.prop(prop,86,48,arg);if(prop==="talk")s+=ART.prop("q",88,26,"…")}
+  else if(hasProp){s+=`<g transform="translate(60 46) scale(1.6) translate(-60 -46)">${ART.prop(prop,60,46,arg)}</g>`}
+  return s+"</svg>"}
+};
+/* ---------- cenas (misturam lições já concluídas) ---------- */
+const SCENES=[
+ {t:"Premier jour à la fac",pt:"Primeiro dia na faculdade",need:1,p:[
+  ["Bonjour ! Je m'appelle Léa.","Olá! Eu me chamo Léa.","lea:wave:city"],
+  ["Salut, Léa ! Je m'appelle {N}.","Oi, Léa! Eu me chamo {N}.","me:wave:city"],
+  ["Tu es française ?","Você é francesa?","lea:talk:city"],
+  ["Non, je suis brésilienne.","Não, sou brasileira.","me:flag:city"],
+  ["J'habite au Brésil et je suis étudiante.","Moro no Brasil e sou estudante.","me:book:city"],
+  ["Enchantée !","Prazer!","both:heart:city"],
+  ["Merci ! Au revoir, Léa !","Obrigada! Tchau, Léa!","me:wave:city"]]},
+ {t:"La course",pt:"A corrida",need:2,p:[
+  ["Salut, Léa !","Oi, Léa!","me:wave:day"],
+  ["Bonjour, {N} ! Tu es prête ?","Bom dia, {N}! Está pronta?","lea:talk:day"],
+  ["Oui ! J'ai le numéro huit.","Sim! Estou com o número oito.","me:num:day:8"],
+  ["Et moi, j'ai le numéro dix.","E eu estou com o número dez.","lea:num:day:10"],
+  ["Un, deux, trois…","Um, dois, três…","::day:3"],
+  ["On y va !","Vamos lá!","both:run:day"],
+  ["Merci, Léa ! Au revoir !","Obrigada, Léa! Tchau!","both:star:day"]]},
+ {t:"Lundi matin",pt:"Segunda de manhã",need:3,p:[
+  ["Bonjour, Léa ! Ça va ?","Bom dia, Léa! Tudo bem?","me:wave:city"],
+  ["Comme ci, comme ça… Je suis fatiguée.","Mais ou menos… Estou cansada.","lea:tired:city"],
+  ["Moi aussi, je suis fatiguée !","Eu também estou cansada!","me:tired:city"],
+  ["Ah, voilà Hugo ! Salut, Hugo ! Ça va ?","Ah, olha o Hugo! Oi, Hugo! Tudo bem?","lea:wave:city"],
+  ["Ça va très bien, merci ! Et vous ?","Tudo muito bem, obrigado! E vocês?","::city"],
+  ["Ça va bien, merci.","Tudo bem, obrigada.","both:heart:city"]]},
+ {t:"Où sont les clés ?",pt:"Onde estão as chaves?",need:5,p:[
+  ["Maman, où sont les clés ?","Mãe, onde estão as chaves?","me:key:in"],
+  ["Les clés ? Sur la table !","As chaves? Na mesa!","::table:in"],
+  ["Non… Sur la table, il y a mon livre et mon téléphone.","Não… Na mesa estão meu livro e meu telefone.","me:book:in"],
+  ["Et sur la chaise ?","E na cadeira?","me:chair:in"],
+  ["Le chat est sur la chaise !","O gato está na cadeira!","::cat:in"],
+  ["Et les clés ? Sous le chat !","E as chaves? Embaixo do gato!","me:key:in"],
+  ["Merci, le chat !","Obrigada, gato!","me:cat:in"]]},
+ {t:"Samedi en famille",pt:"Sábado em família",need:7,p:[
+  ["Aujourd'hui, c'est samedi !","Hoje é sábado!","me:sun:day"],
+  ["Mon frère et moi, nous avons un chien.","Meu irmão e eu temos um cachorro.","me:dog:day"],
+  ["Le chien a faim.","O cachorro está com fome.","::bowl:day"],
+  ["Et moi, j'ai soif !","E eu estou com sede!","me:glass:day"],
+  ["Ma sœur a un chat, deux chats… trois chats !","Minha irmã tem um gato, dois… três gatos!","::cat:day"],
+  ["Ils ont faim aussi !","Eles também estão com fome!","::bowl:day"],
+  ["Bon samedi !","Bom sábado!","both:heart:day"]]},
+ {t:"Au café à Paris",pt:"No café em Paris",need:9,p:[
+  ["Bonjour, madame !","Bom dia, senhora!","lea:wave:in"],
+  ["Bonjour ! Je voudrais un café, s'il vous plaît.","Bom dia! Eu gostaria de um café, por favor.","me:coffee:in"],
+  ["Avec du sucre ?","Com açúcar?","lea:sugar:in"],
+  ["Sans sucre, merci. Et un croissant !","Sem açúcar, obrigada. E um croissant!","me:croissant:in"],
+  ["Voilà ! Bon appétit !","Aqui está! Bom apetite!","lea:coffee:in"],
+  ["Combien ça coûte ?","Quanto custa?","me:coins:in"],
+  ["Ça coûte cinq euros.","Custa cinco euros.","lea:coins:in"],
+  ["Merci ! Au revoir !","Obrigada! Tchau!","me:wave:in"]]},
+ {t:"Mes goûts",pt:"Meus gostos",need:11,p:[
+  ["Léa, tu aimes la musique ?","Léa, você gosta de música?","me:music:in"],
+  ["J'adore la musique ! J'écoute Stromae.","Adoro música! Escuto Stromae.","lea:phones:in"],
+  ["Et tu regardes des films français ?","E você assiste filmes franceses?","me:film:in"],
+  ["Oui, je regarde « Amélie ».","Sim, assisto « Amélie ».","lea:film:in"],
+  ["Moi, je préfère lire.","Eu prefiro ler.","me:book:in"],
+  ["Et le sport ? Je déteste le sport !","E esporte? Detesto esporte!","lea:sad:in"],
+  ["Moi, j'adore le sport !","Eu adoro esporte!","me:run:day"]]},
+ {t:"La boutique",pt:"A loja",need:13,p:[
+  ["Bonjour ! Je voudrais une robe.","Bom dia! Eu gostaria de um vestido.","me:bag:city"],
+  ["Une robe rouge ?","Um vestido vermelho?","lea:dress:city:#e8453c"],
+  ["Non, je n'aime pas le rouge.","Não, não gosto de vermelho.","me:sad:city"],
+  ["Une robe bleue, alors ?","Um vestido azul, então?","lea:dress:city:#3b82d6"],
+  ["Oui ! Une jolie robe bleue.","Sim! Um vestido azul bonito.","me:dress:city:#3b82d6"],
+  ["Combien ça coûte ?","Quanto custa?","me:coins:city"],
+  ["Pardon ? Répétez, s'il vous plaît.","Como? Repita, por favor.","me:talk:city"],
+  ["Vingt euros. Merci !","Vinte euros. Obrigada!","lea:coins:city"]]},
+ {t:"Rendez-vous à la gare",pt:"Encontro na estação",need:16,p:[
+  ["Quelle heure est-il ?","Que horas são?","me:clock:city"],
+  ["Il est huit heures et demie !","São oito e meia!","::clock:city:8h30"],
+  ["Oh non ! Je vais à la gare.","Ah, não! Vou para a estação.","me:run:city"],
+  ["Pardon, où est la gare ?","Com licença, onde fica a estação?","me:map:city"],
+  ["C'est tout droit, puis à gauche.","É em frente, depois à esquerda.","lea:arrow:city:l"],
+  ["Je vais en bus ?","Vou de ônibus?","me:bus:city"],
+  ["Non, à pied ! C'est près d'ici.","Não, a pé! É perto daqui.","lea:point:city"],
+  ["Voilà la gare… et Léa !","Olha a estação… e a Léa!","both:train:city"]]},
+ {t:"Un jour à Paris",pt:"Um dia em Paris",need:19,p:[
+  ["Je me lève à sept heures.","Eu me levanto às sete.","me:clock:in:7h"],
+  ["Il fait beau aujourd'hui !","O tempo está bom hoje!","me:sun:day"],
+  ["Je prends le petit-déjeuner : du pain et du café.","Tomo café da manhã: pão e café.","me:coffee:in"],
+  ["Je vais visiter Paris avec Léa.","Vou visitar Paris com a Léa.","both:tower:city"],
+  ["Oh non, il pleut !","Ah, não, está chovendo!","both:rain:rain"],
+  ["Nous allons au café.","Vamos ao café.","both:coffee:in"],
+  ["Le soir, je dîne avec ma famille.","À noite, janto com minha família.","me:plate:in"],
+  ["Demain, je vais voyager à Lyon.","Amanhã vou viajar para Lyon.","me:train:day"],
+  ["Je me couche. Bonne nuit !","Vou me deitar. Boa noite!","me:moon:night"]]}
+];
+
+/* ---------- caderno ---------- */
+S.notes=S.notes||{};
+const nbEl=document.createElement("div");nbEl.className="nb";nbEl.id="nb";nbEl.setAttribute("role","dialog");nbEl.setAttribute("aria-label","Caderno");
+nbEl.innerHTML=`<div class="nbw"><nav class="nbr"><button class="nbh" id="nbHome" aria-label="Voltar para a tela inicial"><svg viewBox="0 0 24 24" fill="none" stroke="#2f8a2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button></nav><main class="nbp" id="nbP"></main><aside class="nbs"><span class="tab">Sumário</span><div class="nbl" id="nbL"></div></aside></div><input type="file" id="nbFile" accept="image/*" multiple hidden><div class="zoom" id="nbZoom"><img alt=""></div>`;
+document.body.appendChild(nbEl);
+let nbSel=null,nbFor=null;const urlCache={};
+const learnedMax=()=>Math.min(curLesson(),L.length-1);
+function openNb(sel){nbSel=sel||nbSel||("l"+learnedMax());if(nbSel.startsWith("l")&&+nbSel.slice(1)>learnedMax())nbSel="l"+learnedMax();nbEl.classList.add("on");document.body.style.overflow="hidden";drawNb();$("nbHome").focus()}
+function closeNb(){nbEl.classList.remove("on");document.body.style.overflow="";window.speechSynthesis?.cancel?.();render()}
+$("nbHome").onclick=closeNb;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&nbEl.classList.contains("on")&&!$("ov").classList.contains("on")){if($("nbZoom").classList.contains("on"))$("nbZoom").classList.remove("on");else closeNb()}});
+$("nbZoom").onclick=()=>$("nbZoom").classList.remove("on");
+function drawToc(){const m=learnedMax();let h="";for(let i=0;i<=m;i++){const done=i<S.prog.lesson;h+=`<button data-nb="l${i}" class="${nbSel==="l"+i?"on":""}">${i+1}. ${esc(L[i].t)}<small>${done?"concluída":"em andamento"}</small></button>`}
+ h+=`<button data-nb="free" class="${nbSel==="free"?"on":""}">Notas livres<small>suas anotações gerais</small></button><button data-nb="gibi" class="g ${nbSel.startsWith("g")?"on":""}">Gibi · cenas<small>${SCENES.filter(s=>S.prog.lesson>s.need).length} de ${SCENES.length} liberadas</small></button>`;
+ $("nbL").innerHTML=h;$("nbL").querySelectorAll("[data-nb]").forEach(b=>b.onclick=()=>{nbSel=b.dataset.nb;drawNb();$("nbP").scrollTop=0})}
+function notesBlock(key,title){const n=S.notes[key]||{t:"",imgs:[]};
+ return `<h3>${title}</h3><textarea class="nbt" id="nbT" data-k="${key}" placeholder="Escreva aqui… frases, dúvidas, palavras novas, o que quiser lembrar.">${esc(n.t||"")}</textarea><div class="nbsave" id="nbSave"></div>
+ <div class="imgs" id="nbImgs">${(n.imgs||[]).map((p,i)=>`<figure><img data-p="${esc(p)}" alt="Imagem ${i+1} das suas anotações"><button data-del="${i}" aria-label="Remover imagem">×</button></figure>`).join("")}<button class="addimg" id="nbAdd">+ imagem</button></div>
+ ${uid?"":`<p class="mut" style="font-size:14px">Para guardar imagens na nuvem, entre com seu e-mail (botão "Entrar para sincronizar" na tela inicial).</p>`}`}
+function wireNotes(key){const ta=$("nbT");if(!ta)return;let t;
+ ta.oninput=()=>{const n=S.notes[key]||(S.notes[key]={t:"",imgs:[]});n.t=ta.value;n.u=Date.now();$("nbSave").textContent="Salvando…";clearTimeout(t);t=setTimeout(()=>{save("notes");$("nbSave").textContent=uid?"Salvo na nuvem":"Salvo neste aparelho"},700)};
+ $("nbAdd").onclick=()=>{if(!uid||!sb){openAccount();return}nbFor=key;$("nbFile").click()};
+ $("nbImgs").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const n=S.notes[key];const p=n.imgs[+b.dataset.del];n.imgs.splice(+b.dataset.del,1);n.u=Date.now();save("notes");drawNb();try{await sb.storage.from("caderno").remove([p])}catch(e){}});
+ loadImgs()}
+async function loadImgs(){for(const img of $("nbP").querySelectorAll("img[data-p]")){const p=img.dataset.p;try{if(!urlCache[p]){if(!sb)continue;const{data,error}=await sb.storage.from("caderno").createSignedUrl(p,3600);if(error)throw error;urlCache[p]=data.signedUrl}img.src=urlCache[p];img.onclick=()=>{$("nbZoom").querySelector("img").src=urlCache[p];$("nbZoom").classList.add("on")}}catch(e){img.alt="Não consegui carregar esta imagem"}}}
+$("nbFile").onchange=async()=>{const files=[...$("nbFile").files];$("nbFile").value="";if(!files.length||!nbFor)return;const key=nbFor;const n=S.notes[key]||(S.notes[key]={t:"",imgs:[]});n.imgs=n.imgs||[];
+ if($("nbSave"))$("nbSave").textContent="Enviando imagem…";
+ for(const f of files){try{const blob=await shrink(f);const p=`${uid}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;const{error}=await sb.storage.from("caderno").upload(p,blob,{contentType:"image/jpeg"});if(error)throw error;n.imgs.push(p);n.u=Date.now()}catch(e){if($("nbSave"))$("nbSave").textContent="Não consegui enviar uma imagem. Tente de novo."}}
+ save("notes");drawNb()};
+function shrink(f){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1400,r=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);c.toBlob(b=>b?res(b):rej(),"image/jpeg",.85)};img.onerror=rej;img.src=URL.createObjectURL(f)})}
+const spk=t=>`<button data-say="${esc(t)}" data-rate=".85" aria-label="Ouvir ${esc(t)}">${ic("spk")}</button>`;
+function drawNb(){drawToc();const P=$("nbP");
+ if(nbSel.startsWith("l")){const i=+nbSel.slice(1),l=L[i];
+  P.innerHTML=`<span class="lvlA">Lição ${i+1} · A0</span><h2>${esc(l.t)}</h2><p class="mut" style="margin:0">${esc(l.pt)}</p>
+  <h3>Vocabulário</h3><div class="vl">${l.v.map(([f,p])=>`<div>${spk(f)}<b>${esc(f)}</b><span>· ${esc(p)}</span></div>`).join("")}</div>
+  <h3>Frase da lição</h3><p style="font-size:20px;margin:0"><b>${esc(l.ph[0])}</b> ${sayBtn(l.ph[0],"Ouvir",.8)}</p><p class="mut" style="margin:4px 0 0">${esc(l.ph[1])}</p>
+  <h3>Pronúncia: ${esc(l.pr[0])}</h3><p style="margin:0">${esc(l.pr[1])}</p><div class="ex">${l.pr[2].map(x=>sayBtn(x,x,.8)).join("")}</div>
+  <h3>Gramática: ${esc(l.g[0])}</h3><p style="margin:0">${esc(l.g[1])}</p>
+  ${notesBlock("l"+i,"Minhas anotações")}`;wireNotes("l"+i)}
+ else if(nbSel==="free"){P.innerHTML=`<span class="lvlA">Caderno</span><h2>Notas livres</h2><p class="mut" style="margin:0">Tudo o que não cabe numa lição: músicas, frases de filmes, dúvidas.</p>${notesBlock("free","Minhas anotações")}`;wireNotes("free")}
+ else if(nbSel==="gibi")drawScenes();
+ else if(nbSel.startsWith("g"))drawScene(+nbSel.slice(1));
+}
+const fillN=t=>t.replace(/\{N\}/g,NM());
+function drawScenes(){$("nbP").innerHTML=`<span class="lvlA">Gibi</span><h2>Cenas com o que você já aprendeu</h2><p class="mut" style="margin:0">Cada cena mistura lições diferentes em situações novas. Ouça, leia e depois pratique.</p>
+ <div class="scs">${SCENES.map((s,i)=>{const ok=S.prog.lesson>s.need;return`<button data-sc="${i}" class="${ok?"":"lk"}" ${ok?"":'aria-disabled="true"'}><div>${ART.draw(s.p[0][2])}</div><b>${esc(s.t)}</b><small>${ok?esc(s.pt):`Libera ao concluir a lição ${s.need+1}`}</small></button>`}).join("")}</div>`;
+ $("nbP").querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{const i=+b.dataset.sc;if(S.prog.lesson>SCENES[i].need){nbSel="g"+i;drawNb();$("nbP").scrollTop=0}})}
+let gbIdx=0,gbRead=false,gbPlaying=false;
+function sayP(text){return new Promise(r=>{try{const s=window.speechSynthesis;if(!s)return r();const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";u.rate=.85;const v=s.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;u.onend=r;u.onerror=r;s.speak(u)}catch(e){r()}})}
+function drawScene(i){const s=SCENES[i];if(gbIdx>=s.p.length)gbIdx=0;
+ $("nbP").innerHTML=`<span class="lvlA">Gibi · A0</span><h2>${esc(s.t)}</h2><p class="mut" style="margin:0 0 12px">${esc(s.pt)}</p>
+ <div class="gb"><div class="gbtop"><button id="gbE" class="${gbPlaying?"on":""}">${ic("pro",gbPlaying?"#fff":"#1f63c6")}${gbPlaying?"Parar":"Écouter"}</button><div class="gbart" id="gbArt">${ART.draw(s.p[gbIdx][2])}</div><button id="gbR" class="${gbRead?"on":""}">${ic("lei",gbRead?"#fff":"#1f63c6")}Lire</button></div>
+ <ol class="gbl">${s.p.map((p,k)=>`<li data-k="${k}" class="${k===gbIdx?"on":""}"><span>${k+1}</span><div class="th">${ART.draw(p[2])}</div><div><b>${esc(fillN(p[0]))}</b>${gbRead?`<small>${esc(fillN(p[1]))}</small>`:""}</div></li>`).join("")}</ol>
+ <div class="row"><button class="btn" id="gbQ">Praticar esta cena</button><button class="btn alt" id="gbB">Voltar às cenas</button></div></div>`;
+ const sel=k=>{gbIdx=k;$("nbP").querySelectorAll(".gbl li").forEach(li=>li.classList.toggle("on",+li.dataset.k===k));$("gbArt").innerHTML=ART.draw(s.p[k][2])};
+ $("nbP").querySelectorAll(".gbl li").forEach(li=>li.onclick=()=>{sel(+li.dataset.k);speak(fillN(s.p[+li.dataset.k][0]),.85)});
+ $("gbR").onclick=()=>{gbRead=!gbRead;drawScene(i)};
+ $("gbB").onclick=()=>{gbPlaying=false;window.speechSynthesis?.cancel?.();nbSel="gibi";drawNb()};
+ $("gbE").onclick=async()=>{if(gbPlaying){gbPlaying=false;window.speechSynthesis?.cancel?.();drawScene(i);return}gbPlaying=true;drawScene(i);for(let k=gbIdx;k<s.p.length&&gbPlaying&&nbSel==="g"+i;k++){sel(k);await sayP(fillN(s.p[k][0]))}gbPlaying=false;if(nbSel==="g"+i)drawScene(i)};
+ $("gbQ").onclick=()=>sceneQuiz(s);
+}
+function sceneQuiz(s){gbPlaying=false;window.speechSynthesis?.cancel?.();
+ const pool=s.p.map(p=>fillN(p[0])).filter(t=>t.split(" ").length>=3);const qs=shuf(pool).slice(0,4).map(t=>{const words=t.replace(/[!?.,…:«»]/g,"").split(" ").filter(w=>w.length>2&&!/^\{/.test(w));const w=shuf(words)[0];const all=[...new Set(SCENES.flatMap(x=>x.p.map(p=>fillN(p[0]))).join(" ").replace(/[!?.,…:«»]/g,"").split(" ").filter(x=>x.length>2&&x!==w))];const lw=w.toLowerCase();return{t,w,o:shuf([lw,...shuf([...new Set(all.map(x=>x.toLowerCase()).filter(x=>x!==lw))]).slice(0,2)])}});
+ let i=0,ok=0;
+ const show=()=>{if(i>=qs.length){mark("lei");win(`Prática · ${s.t}`,`<p class="score">${ok}/${qs.length}</p><p>${ok===qs.length?"Perfeito! Você entendeu a cena.":"Bom treino! Ouça a cena de novo e tente outra vez."}</p><div class="row"><button class="btn" id="qx">Fechar</button></div>`);$("qx").onclick=()=>{$("ov").classList.remove("on")};return}
+  const q=qs[i],blank=q.t.replace(q.w,"_____");
+  win(`Prática · ${s.t}`,`${`<div class="prog"><b style="width:${Math.round(i/qs.length*100)}%"></b></div>`}<p class="mut">Complete a frase da cena:</p><p style="font-size:22px;font-weight:800">${esc(blank)}</p><div class="opts">${q.o.map(v=>`<button class="opt" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div><div class="fb" id="fb"></div>`);
+  $("wb").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if($("nx"))return;const right=b.dataset.v===q.w.toLowerCase();if(right)ok++;$("wb").querySelectorAll(".opt").forEach(z=>{if(z.dataset.v===q.w.toLowerCase())z.classList.add("ok");else if(z===b)z.classList.add("no")});$("fb").innerHTML=`${right?"<b>Isso!</b>":"<b>Resposta:</b>"} ${esc(q.t)} <button class="btn" id="nx" style="margin-left:8px">${i+1<qs.length?"Próxima":"Ver resultado"}</button>`;speak(q.t,.85);$("nx").onclick=()=>{i++;show()}})};
+ show()}
+
+$("nbB").onclick=()=>openNb();
 
 /* ---------- foto e nome ---------- */
 const DEFAV="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2NmZTNmNyIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjgyIiByPSIzOCIgZmlsbD0iIzdmYTlkNiIvPjxwYXRoIGQ9Ik0zMCAyMDBjNi00OCAzNi03MiA3MC03MnM2NCAyNCA3MCA3MnoiIGZpbGw9IiM3ZmE5ZDYiLz48dGV4dCB4PSIxMDAiIHk9IjE4NiIgZm9udC1mYW1pbHk9Ik51bml0byxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iODAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj50b3F1ZSBwYXJhIHDDtHIgc3VhIGZvdG88L3RleHQ+PC9zdmc+";
