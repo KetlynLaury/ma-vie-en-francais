@@ -277,6 +277,7 @@ label.l{display:block;font-weight:800;margin-top:12px}
 .scs b{display:block;padding:8px 12px 0;color:#18304f}.scs small{display:block;padding:0 12px 10px;color:#5a6f8c}
 .scs button.lk{opacity:.55;cursor:default}
 @media(max-width:600px){.gbtop{grid-template-columns:1fr 1fr}.gbart{grid-column:1/-1;grid-row:1}}
+.txl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;counter-reset:t}.txl li{counter-increment:t;display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 10px;background:var(--panel2,#f2f7fd);border:2px solid transparent;border-radius:14px;padding:8px 12px;cursor:pointer}.txl li::before{content:counter(t);width:26px;height:26px;border-radius:50%;background:#18304f;color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;grid-row:span 2}.txl li.on{border-color:#1f63c6;background:light-dark(#e4f0fd,#1b355e)}.txl b{font-size:19px}.txl small{grid-column:2;color:var(--soft,#5a6f8c);font-size:15px}mark{background:#fff2b8;color:inherit;border-radius:4px;padding:0 2px}.nbtx li{background:#f2f7fd}
 .lvlA{display:inline-block;background:#18304f;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:900;margin-bottom:6px}
 </style>
 
@@ -306,7 +307,7 @@ const L=[
 {t:"La météo",pt:"O tempo",v:[["il fait beau","o tempo está bom"],["il fait chaud","está calor"],["il fait froid","está frio"],["il pleut","está chovendo"],["le soleil","o sol"],["la pluie","a chuva"],["le nuage","a nuvem"],["demain","amanhã"]],ph:["Aujourd'hui il pleut, mais demain il fait beau.","Hoje está chovendo, mas amanhã o tempo fica bom."],pr:["UI","UI é rápido, quase “üi” numa sílaba só: la pluie, aujourd'hui, huit.",["la pluie","aujourd'hui","je suis"]],g:["Il fait + adjetivo","O clima usa il fait: il fait chaud. Chuva e neve têm verbo próprio: il pleut, il neige.",[["« Está frio (o tempo) »",["Il fait froid.","Il est froid.","Il a froid."]],["« Está chovendo »",["Il pleut.","Il fait pluie.","Il est pluie."]],["« O tempo está bom »",["Il fait beau.","Il est beau temps.","Il a beau."]]]],im:["Música","Ouça “Dernière danse”, da Indila, e anote 3 palavras que reconhecer.","mus"]},
 {t:"Mes projets",pt:"Planos e futuro",v:[["je vais voyager","eu vou viajar"],["visiter","visitar"],["apprendre","aprender"],["ce week-end","este fim de semana"],["l'année prochaine","o ano que vem"],["un jour","um dia"],["la France","a França"],["parler français","falar francês"]],ph:["Un jour, je vais visiter la France et parler français.","Um dia, vou visitar a França e falar francês."],pr:["Revisão geral","Leia a frase devagar, depois no ritmo normal, cuidando do R, do U e das letras mudas.",["je vais voyager","la France","parler français"]],g:["Futuro próximo","aller + infinitivo: je vais visiter, tu vas apprendre, nous allons voyager. Igualzinho ao “vou visitar”.",[["Demain, je ___ étudier.",["vais","suis","ai"]],["Nous ___ voyager.",["allons","avons","sommes"]],["« Ela vai aprender » =",["Elle va apprendre.","Elle va apprend.","Elle vais apprendre."]]]],im:["Filme","Assista “O Pequeno Príncipe” (2015) com áudio em francês e legenda em português.","fil"]}
 ];
-const ACTS=[["rev","Revisão espaçada"],["voc","Vocabulário"],["pro","Pronúncia / shadowing"],["gra","Gramática"],["exa","Prova do dia"],["fil","Filme / série / vídeo"],["pod","Podcast"],["mus","Música"],["lei","Leitura"],["con","Conversa"]];
+const ACTS=[["rev","Revisão espaçada"],["txt","Texto (ler e ouvir)"],["voc","Vocabulário"],["pro","Pronúncia / shadowing"],["gra","Gramática"],["exa","Prova do dia"],["fil","Filme / série / vídeo"],["pod","Podcast"],["mus","Música"],["lei","Leitura"],["con","Conversa"]];
 const AN=Object.fromEntries(ACTS);
 const INT=[1,2,4,7,15,30,60];
 const IC={rev:'<rect x="3" y="6" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/>',voc:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a2 2 0 0 0-2 2"/>',pro:'<path d="M4 12a8 8 0 0 1 16 0v3a2 2 0 0 1-2 2h-1v-6h3M4 12v3a2 2 0 0 0 2 2h1v-6H4"/>',gra:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',exa:'<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16l-5.4 3.2 1.3-6-4.5-4 6-.6z"/>',fil:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>',pod:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',trophy:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>',fire:'<path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z"/>',mus:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',lei:'<path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1z"/><path d="M12 6v14"/>',con:'<path d="M4 5h16v10H9l-5 4z"/>',spk:'<path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8"/>'};
@@ -382,7 +383,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 /* ---------- day helpers ---------- */
 const day=(k=today())=>S.days[k]||(S.days[k]=Object.assign({a:[],exam:-1,lesson:-1,pass:false},k>realToday()?{adv:realToday()}:k<realToday()?{late:realToday()}:{}));
 const has=(a,k=today())=>(S.days[k]?.a||[]).includes(a);
-function mark(a){const d=day();if(!d.a.includes(a)){d.a.push(a);S.prog.points+=10;}if(d.lesson<0&&["voc","pro","gra","exa"].includes(a))d.lesson=curLesson();save("d-"+today(),"prog");render()}
+function mark(a){const d=day();if(!d.a.includes(a)){d.a.push(a);S.prog.points+=10;}if(d.lesson<0&&["txt","voc","pro","gra","exa"].includes(a))d.lesson=curLesson();save("d-"+today(),"prog");render()}
 function unmark(a){const d=day();if(d.a.includes(a)){d.a=d.a.filter(x=>x!==a);S.prog.points=Math.max(0,S.prog.points-10)}save("d-"+today(),"prog");render()}
 const lvl=c=>c<=0?0:c===1?1:c<=3?2:c<=5?3:4;
 function curLesson(){const d=S.days[today()];if(d&&d.pass&&d.lesson>=0)return d.lesson;return S.prog.lesson}
@@ -398,7 +399,7 @@ let render=function(){
  const li=curLesson(),l=lessonAt(li),d=S.days[today()],passed=!!(d&&d.pass),due=dueCards().length,cont=!passed&&isCont(li);
  $("streak").textContent=streak();$("pts").textContent=S.prog.points.toLocaleString("pt-BR");
  $("lvl").textContent=lvLabel();$("ttl").textContent=lvInfo().t;
- const core=[["rev","Revisar cartões",due?`${due} cartões`:"nada vencido"],["voc","Aprender palavras",""],["pro","Treinar pronúncia",""],["gra","Mini-gramática",""]];
+ const core=[["rev","Revisar cartões",due?`${due} cartões`:"nada vencido"],["txt","Ler o texto",""],["gra","Mini-gramática",""],["voc","Aprender palavras",""],["pro","Treinar pronúncia",""]];
  $("colL").innerHTML=core.map(([k,n])=>`<button class="pill ${has(k)?"done":""}" data-open="${k}"><span class="i">${ic(k)}</span>${n}</button>`).join("")+`<button class="pill star" data-open="exa"><span class="i">${ic("exa","#8a5a00")}</span>${passed?"Prova feita":"Fazer a prova do dia"}</button>`;
  const imm=[["con","Conversar (roteiros)"],["fil","Assistir filme / série"],["pod","Ouvir podcast"],["mus","Ouvir música"],["lei","Ler em francês"]];
  $("colR").innerHTML=imm.map(([k,n])=>`<button class="pill ${has(k)?"done":""}" ${k==="con"?"data-chat":`data-note="${k}"`}><span class="i">${ic(k)}</span>${n}</button>`).join("");
@@ -413,7 +414,7 @@ let render=function(){
  else{mh="Entediada";mb="<b>O francês sente sua falta</b>15 minutinhos e esse humor muda."}
  $("moodH").textContent=mh;$("moodB").innerHTML=mb;
  // today panel
- const steps=[["rev","Revisão espaçada","3 min",due?`${due} cartões vencidos`:"Sem cartões vencidos hoje"],["voc","Vocabulário ativo","4 min",`${l.v.length} palavras: tente lembrar antes de ver`],["pro","Pronúncia + shadowing","3 min",l.pr[0]],["gra","Gramática","2 min",l.g[0]],["exa","Prova do dia","3 min","8 questões; passa com 6"]];
+ const steps=[["rev","Revisão espaçada","2 min",due?`${due} cartões vencidos`:"Sem cartões vencidos hoje"],["txt","Texto: ler e ouvir","3 min",`${txOf(l,li).length} frases com as palavras de hoje`],["gra","Gramática","2 min",l.g[0]],["voc","Vocabulário ativo","3 min",`${l.v.length} palavras: tente lembrar antes de ver`],["pro","Pronúncia + shadowing","2 min",l.pr[0]],["exa","Prova do dia","3 min","8 questões; passa com 6"]];
  $("today").innerHTML=`${today()!==realToday()?`<div class="tip" style="margin:0 0 12px;background:light-dark(#e3f0ff,#1b355e)"><b>${today()>realToday()?"Você está adiantada":"Recuperando ontem"}:</b> estudando o dia ${fmtD(today())} (hoje é ${fmtD(realToday())}). <button class="btn alt" id="backB" style="min-height:36px;padding:4px 14px;margin-left:4px">Voltar para hoje</button></div>`:""}${isOwner&&today()===realToday()&&!(S.days[addD(realToday(),-1)]?.pass)?`<div class="row" style="margin:0 0 12px"><button class="btn alt" id="yB">Recuperar ontem (${fmtD(addD(realToday(),-1))})</button></div>`:""}<span class="tag ${cont?"cont":""}">${passed?"Lição concluída hoje":cont?"Continuação de ontem":li>=L.length?"Revisão geral":`Lição ${li+1} de ${L.length}`}</span>
  <h2>${esc(l.t)}</h2><p class="mut" style="margin:4px 0 0;font-size:17px">${esc(l.pt)} · plano de 15 minutos</p>
  <ol class="steps">${steps.map(([k,n,tm,s],i)=>`<li class="${has(k)?"ok":""}"><span class="n">${has(k)?"✓":i+1}</span><div><b>${n}</b> <span class="mut">· ${tm}</span><small>${esc(s)}</small></div><button class="go" data-open="${k}">${has(k)?"Refazer":"Começar"}</button></li>`).join("")}</ol>
@@ -461,15 +462,15 @@ function win(title,html){$("wt").textContent=title;$("wb").innerHTML=html;ov.cla
 function close(){ov.classList.remove("on");view=null;window.speechSynthesis?.cancel?.();render()}
 $("wx").onclick=close;ov.addEventListener("click",e=>{if(e.target===ov)close()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("on"))close()});
-function openStep(k){({rev:runRev,voc:runVoc,pro:runPro,gra:runGra,exa:runExam})[k]()}
+function openStep(k){({txt:runTxt,rev:runRev,voc:runVoc,pro:runPro,gra:runGra,exa:runExam})[k]()}
 const bar=(i,n)=>`<div class="prog"><b style="width:${Math.round(i/n*100)}%"></b></div>`;
 
 /* revisão espaçada */
 function runRev(){
  const q=dueCards().map(([k])=>k);
- if(!q.length){win("Revisão espaçada",`<p class="big">Nada vencido hoje</p><p class="mut">Os cartões aparecem aqui conforme você aprende palavras. Cada acerto empurra o cartão para mais longe: 1, 2, 4, 7, 15, 30 e 60 dias.</p><div class="row"><button class="btn" data-open="voc">Aprender palavras novas</button></div>`);return}
+ if(!q.length){win("Revisão espaçada",`<p class="big">Nada vencido hoje</p><p class="mut">Os cartões aparecem aqui conforme você aprende palavras. Cada acerto empurra o cartão para mais longe: 1, 2, 4, 7, 15, 30 e 60 dias.</p><div class="row"><button class="btn" data-open="txt">Ler o texto do dia</button></div>`);return}
  let i=0,ok=0;
- const show=()=>{if(i>=q.length){mark("rev");win("Revisão espaçada",`<p class="score">${ok}/${q.length}</p><p>cartões lembrados de primeira. Os que você errou voltam amanhã.</p><div class="row"><button class="btn" data-open="voc">Seguir: vocabulário</button></div>`);return}
+ const show=()=>{if(i>=q.length){mark("rev");win("Revisão espaçada",`<p class="score">${ok}/${q.length}</p><p>cartões lembrados de primeira. Os que você errou voltam amanhã.</p><div class="row"><button class="btn" data-open="txt">Seguir: texto do dia</button></div>`);return}
   const k=q[i],c=S.srs[k],t=cardText(k),fwd=(c.b%2)===0;
   win(`Revisão · ${i+1}/${q.length}`,bar(i,q.length)+`<p class="mut">${fwd?"O que significa?":"Como se diz em francês?"}</p><p class="big">${esc(fwd?t.fr:t.pt)}</p>${fwd?sayBtn(t.fr):""}<div id="rv" class="row"><button class="btn" id="rvs">Mostrar resposta</button></div>`);
   if(fwd)speak(t.fr);
@@ -496,12 +497,12 @@ function runPro(){
  <div class="row">${sayBtn(l.ph[0],"Devagar",.7)}${sayBtn(l.ph[0],"Normal",1)}</div>
  <div class="row"><button class="btn" id="sh">Fiz a 1ª vez</button></div>${micUI("pm")}`);
  wireMic("pm",l.ph[0]);
- $("sh").onclick=()=>{n++;if(n<3){$("sh").textContent=`Fiz a ${n+1}ª vez`;speak(l.ph[0],n===1?.85:1)}else{mark("pro");$("sh").outerHTML=`<button class="btn g" data-open="gra">Feito! Seguir: gramática</button>`}};
+ $("sh").onclick=()=>{n++;if(n<3){$("sh").textContent=`Fiz a ${n+1}ª vez`;speak(l.ph[0],n===1?.85:1)}else{mark("pro");$("sh").outerHTML=`<button class="btn g" data-open="exa">Feito! Seguir: prova do dia</button>`}};
 }
 /* gramática */
 function runGra(){
  const l=lessonAt(curLesson()),[t,x,qs]=l.g;let i=0,ok=0;
- const show=()=>{if(i>=qs.length){mark("gra");win(`Gramática · ${esc(t)}`,`<p class="score">${ok}/${qs.length}</p><div class="tip">${esc(x)}</div><div class="row"><button class="btn" data-open="exa">Ir para a prova do dia</button></div>`);return}
+ const show=()=>{if(i>=qs.length){mark("gra");win(`Gramática · ${esc(t)}`,`<p class="score">${ok}/${qs.length}</p><div class="tip">${esc(x)}</div><div class="row"><button class="btn" data-open="voc">Seguir: vocabulário</button></div>`);return}
   const[q,o]=qs[i],opts=shuf(o);
   win(`Gramática · ${esc(t)}`,(i===0?`<div class="tip" style="margin:0 0 14px">${esc(x)}</div>`:"")+bar(i,qs.length)+`<p style="font-size:20px;font-weight:800">${esc(q)}</p><div class="opts">${opts.map(v=>`<button class="opt" data-v="${esc(v)}">${esc(v)}</button>`).join("")}</div><div class="fb" id="fb"></div>`);
   $("wb").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if($("wb").querySelector(".opt.ok"))return;const right=b.dataset.v===o[0];if(right){ok++;bump("gc")}$("wb").querySelectorAll(".opt").forEach(z=>{if(z.dataset.v===o[0])z.classList.add("ok");else if(z===b)z.classList.add("no")});$("fb").innerHTML=(right?"<b>Isso!</b>":`<b>Quase.</b> Resposta: ${esc(o[0])}`)+` <button class="btn" id="gn" style="margin-left:8px">Próxima</button>`;$("gn").onclick=()=>{i++;show()}});
@@ -856,10 +857,11 @@ const spk=t=>`<button data-say="${esc(t)}" data-rate=".85" aria-label="Ouvir ${e
 function drawNb(){drawToc();const P=$("nbP");
  if(nbSel.startsWith("l")){const i=+nbSel.slice(1),l=L[i];
   P.innerHTML=`<span class="lvlA">Lição ${i+1} · A0</span><h2>${esc(l.t)}</h2><p class="mut" style="margin:0">${esc(l.pt)}</p>
+  <h3>Texto</h3><ol class="txl nbtx">${txOf(l,i).map(t=>`<li data-say="${esc(t[0])}" data-rate=".85"><b>${hlLine(t[0],l.v.map(v=>v[0]))}</b><small>${esc(t[1])}</small></li>`).join("")}</ol>
+  <h3>Gramática: ${esc(l.g[0])}</h3><p style="margin:0">${esc(l.g[1])}</p>
   <h3>Vocabulário</h3><div class="vl">${l.v.map(([f,p])=>`<div>${spk(f)}<b>${esc(f)}</b><span>· ${esc(p)}</span></div>`).join("")}</div>
   <h3>Frase da lição</h3><p style="font-size:20px;margin:0"><b>${esc(l.ph[0])}</b> ${sayBtn(l.ph[0],"Ouvir",.8)}</p><p class="mut" style="margin:4px 0 0">${esc(l.ph[1])}</p>
   <h3>Pronúncia: ${esc(l.pr[0])}</h3><p style="margin:0">${esc(l.pr[1])}</p><div class="ex">${l.pr[2].map(x=>sayBtn(x,x,.8)).join("")}</div>
-  <h3>Gramática: ${esc(l.g[0])}</h3><p style="margin:0">${esc(l.g[1])}</p>
   ${notesBlock("l"+i,"Minhas anotações")}`;wireNotes("l"+i)}
  else if(nbSel==="free"){P.innerHTML=`<span class="lvlA">Caderno</span><h2>Notas livres</h2><p class="mut" style="margin:0">Tudo o que não cabe numa lição: músicas, frases de filmes, dúvidas.</p>${notesBlock("free","Minhas anotações")}`;wireNotes("free")}
  else if(nbSel==="gibi")drawScenes();
@@ -940,6 +942,48 @@ function runPassage(){const Q=[];for(let k=0;k<12;k++){const li=Math.floor(Math.
   $("wb").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if($("nx"))return;const right=b.dataset.v===q.a;if(right)ok++;$("wb").querySelectorAll(".opt").forEach(z=>{if(z.dataset.v===q.a)z.classList.add("ok");else if(z===b)z.classList.add("no")});$("fb").innerHTML=`${right?"<b>Isso!</b>":`<b>Resposta:</b> ${esc(q.a)}`} <button class="btn" id="nx" style="margin-left:8px">${i+1<Q.length?"Próxima":"Ver resultado"}</button>`;$("nx").onclick=()=>{i++;show()}})};
  show()}
 $("lvB").onclick=openLevels;
+
+
+/* ---------- textos de cada lição (leitura + escuta) ---------- */
+const TX=[
+ [["Bonjour ! Je m'appelle Léa.","Olá! Eu me chamo Léa."],["Le matin, je dis « bonjour ». Le soir, je dis « bonsoir ».","De manhã, digo « bonjour ». À noite, digo « bonsoir »."],["Avec mes amis, je dis « salut ».","Com meus amigos, digo « salut »."],["Au café, je dis « s'il vous plaît » et « merci ».","No café, digo « s'il vous plaît » e « merci »."],["Oui, non, merci… c'est facile !","Sim, não, obrigada… é fácil!"],["Au revoir !","Tchau!"]],
+ [["Salut ! Je m'appelle Ana.","Oi! Eu me chamo Ana."],["Je suis brésilienne.","Sou brasileira."],["J'habite à São Paulo, au Brésil.","Moro em São Paulo, no Brasil."],["Je suis étudiante.","Sou estudante."],["Et toi ? Tu es française ?","E você? É francesa?"],["Enchantée !","Prazer!"]],
+ [["Un, deux, trois… Léa compte.","Um, dois, três… Léa conta."],["Dans la classe, il y a dix étudiants.","Na sala, há dez estudantes."],["Quatre étudiants sont brésiliens.","Quatro estudantes são brasileiros."],["Six étudiants sont français.","Seis estudantes são franceses."],["Léa a cinq stylos et huit livres.","Léa tem cinco canetas e oito livros."],["Sept, huit, neuf, dix : on y va !","Sete, oito, nove, dez: vamos lá!"]],
+ [["— Salut, Ana ! Ça va ?","— Oi, Ana! Tudo bem?"],["— Ça va bien, merci. Et toi ?","— Tudo bem, obrigada. E você?"],["— Comme ci, comme ça. Je suis fatiguée.","— Mais ou menos. Estou cansada."],["— Moi aussi, je suis fatiguée !","— Eu também estou cansada!"],["— Bonjour, madame ! Et vous ?","— Bom dia, senhora! E a senhora?"],["— Très bien, merci !","— Muito bem, obrigada!"]],
+ [["Voici ma chambre.","Este é meu quarto."],["Il y a une table et une chaise.","Tem uma mesa e uma cadeira."],["Sur la table, il y a un livre, un stylo et l'ordinateur.","Na mesa, tem um livro, uma caneta e o computador."],["Le téléphone est sur la chaise.","O telefone está na cadeira."],["Les clés ? Elles sont près de la porte.","As chaves? Estão perto da porta."]],
+ [["Voici ma famille.","Esta é minha família."],["Ma mère s'appelle Maria et mon père s'appelle João.","Minha mãe se chama Maria e meu pai se chama João."],["J'ai une sœur et un frère.","Tenho uma irmã e um irmão."],["Mes parents ont un chien.","Meus pais têm um cachorro."],["Mon amie Léa a un chat.","Minha amiga Léa tem um gato."],["J'aime ma famille !","Amo minha família!"]],
+ [["Dans ma famille, nous avons un chien et un chat.","Na minha família, temos um cachorro e um gato."],["Le matin, le chien a faim.","De manhã, o cachorro está com fome."],["Mon frère a soif : il boit de l'eau.","Meu irmão está com sede: ele bebe água."],["Mes parents ont une voiture.","Meus pais têm um carro."],["Et toi, tu as un animal ?","E você, tem um animal?"],["Vous avez un chien ou un chat ?","Vocês têm um cachorro ou um gato?"]],
+ [["Lundi, je travaille.","Segunda, eu trabalho."],["Mardi et jeudi, j'étudie le français.","Terça e quinta, estudo francês."],["Mercredi, je regarde un film.","Quarta, assisto a um filme."],["Vendredi, je dîne avec mes amis.","Sexta, janto com meus amigos."],["Samedi et dimanche, c'est le week-end !","Sábado e domingo é fim de semana!"],["Aujourd'hui, c'est mercredi.","Hoje é quarta-feira."]],
+ [["Le matin, je mange du pain avec du fromage.","De manhã, como pão com queijo."],["Je bois un café.","Bebo um café."],["À midi, je mange du riz et du poulet.","Ao meio-dia, como arroz e frango."],["L'après-midi, je mange une pomme.","À tarde, como uma maçã."],["Le dimanche, c'est le croissant !","Domingo é dia de croissant!"],["Je bois beaucoup d'eau.","Bebo muita água."]],
+ [["Ana entre dans un café à Paris.","Ana entra num café em Paris."],["— Bonjour ! Je voudrais un café, s'il vous plaît.","— Bom dia! Eu gostaria de um café, por favor."],["— Avec du sucre ? — Non, sans sucre.","— Com açúcar? — Não, sem açúcar."],["— Et un croissant. Combien ça coûte ?","— E um croissant. Quanto custa?"],["— Ça coûte quatre euros.","— Custa quatro euros."],["— L'addition, s'il vous plaît ! Merci !","— A conta, por favor! Obrigada!"]],
+ [["Je m'appelle Ana et j'habite au Brésil.","Eu me chamo Ana e moro no Brasil."],["Je travaille le jour et j'étudie le soir.","Trabalho de dia e estudo à noite."],["J'aime la musique : j'écoute de la musique française.","Gosto de música: escuto música francesa."],["Le soir, je regarde une série.","À noite, assisto a uma série."],["Je parle portugais et un peu français.","Falo português e um pouco de francês."],["Mes amis mangent des croissants. Moi aussi !","Meus amigos comem croissants. Eu também!"]],
+ [["J'adore le cinéma français.","Adoro o cinema francês."],["J'aime la musique, surtout Stromae.","Gosto de música, principalmente Stromae."],["Le soir, je préfère lire.","À noite, prefiro ler."],["Je déteste le sport le matin !","Detesto esporte de manhã!"],["Et toi, tu aimes le sport ?","E você, gosta de esporte?"],["Moi, je préfère le cinéma.","Eu prefiro cinema."]],
+ [["Je ne parle pas bien français… pas encore !","Não falo francês bem… ainda não!"],["Je ne comprends pas tout.","Não entendo tudo."],["Au café, je dis : « Je ne comprends pas. Répétez, s'il vous plaît. »","No café, digo: « Não entendo. Repita, por favor. »"],["Le serveur répète plus lentement.","O garçom repete mais devagar."],["Je ne bois jamais de café le soir.","Nunca bebo café à noite."],["Je ne sais pas tout, mais j'apprends !","Não sei tudo, mas estou aprendendo!"]],
+ [["Léa a une petite voiture rouge.","Léa tem um carro pequeno vermelho."],["Son sac est noir et blanc.","A bolsa dela é preta e branca."],["Elle aime le bleu et le vert.","Ela gosta de azul e de verde."],["Elle a un grand chien et un petit chat.","Ela tem um cachorro grande e um gato pequeno."],["Le chat est noir. Il est très joli !","O gato é preto. Ele é muito bonito!"]],
+ [["Ana est à Paris. Elle cherche la gare.","Ana está em Paris. Ela procura a estação."],["— Pardon, où est la gare ?","— Com licença, onde fica a estação?"],["— C'est tout droit, puis à droite.","— É em frente, depois à direita."],["Il y a un café près de la gare.","Tem um café perto da estação."],["Le métro est à gauche.","O metrô fica à esquerda."],["La rue est très jolie !","A rua é muito bonita!"]],
+ [["Le matin, je vais au travail en bus.","De manhã, vou ao trabalho de ônibus."],["Le soir, je vais à l'université à pied.","À noite, vou à universidade a pé."],["Nous allons au café après les cours.","Vamos ao café depois das aulas."],["Tu vas au cinéma ce soir ?","Você vai ao cinema hoje à noite?"],["Léa va à Paris en train.","Léa vai a Paris de trem."]],
+ [["— Quelle heure est-il ?","— Que horas são?"],["— Il est sept heures du matin.","— São sete horas da manhã."],["À midi, je mange avec mes amis.","Ao meio-dia, como com meus amigos."],["À sept heures et demie du soir, j'étudie.","Às sete e meia da noite, eu estudo."],["À minuit, je dors.","À meia-noite, eu durmo."]],
+ [["Tous les jours, je me lève à six heures.","Todos os dias, me levanto às seis."],["Je me douche et je prends le petit-déjeuner.","Tomo banho e tomo café da manhã."],["Je travaille le matin.","Trabalho de manhã."],["Je prends le déjeuner à midi.","Almoço ao meio-dia."],["Le soir, j'étudie, puis je prends le dîner.","À noite, estudo e depois janto."],["Je me couche à onze heures.","Vou me deitar às onze."]],
+ [["Aujourd'hui, il fait beau. Il y a du soleil.","Hoje o tempo está bom. Tem sol."],["Il fait chaud au Brésil !","Está calor no Brasil!"],["À Paris, il fait froid en hiver.","Em Paris, faz frio no inverno."],["Demain, il pleut. Il y a des nuages.","Amanhã vai chover. Tem nuvens."],["Je n'aime pas la pluie.","Não gosto de chuva."]],
+ [["L'année prochaine, je vais voyager en France.","No ano que vem, vou viajar para a França."],["Je vais visiter Paris et Lyon.","Vou visitar Paris e Lyon."],["Ce week-end, je vais apprendre des mots nouveaux.","Este fim de semana, vou aprender palavras novas."],["Un jour, je vais parler français avec mes amis français.","Um dia, vou falar francês com meus amigos franceses."],["Et toi, tu vas voyager ?","E você, vai viajar?"]]
+];
+L.forEach((l,i)=>{l.tx=TX[i]});
+function txOf(l,i){if(l.tx)return l.tx;const r=n=>L[(i*7+n*5)%L.length];return r(2).tx}
+function hlLine(line,words){const low=line.toLowerCase();const marks=[];for(const w of words){const k=w.replace(/[?!…]/g,"").trim().toLowerCase();if(k.length<2)continue;let p=low.indexOf(k);while(p>-1){marks.push([p,p+k.length]);p=low.indexOf(k,p+k.length)}}
+ marks.sort((a,b)=>a[0]-b[0]);let out="",pos=0;for(const[a,b]of marks){if(a<pos)continue;out+=esc(line.slice(pos,a))+`<mark>${esc(line.slice(a,b))}</mark>`;pos=b}return out+esc(line.slice(pos))}
+function runTxt(){const li=curLesson(),l=lessonAt(li),tx=txOf(l,li),words=l.v.map(v=>v[0]);let showPt=false,playing=false,cur=-1,heardAll=false;
+ const draw=()=>{win(`Texto · ${l.t}`,`<p class="mut" style="margin-top:0">Leia e ouça antes de estudar. As palavras <mark>marcadas</mark> são as que você vai aprender hoje.</p>
+  <div class="row" style="margin-top:0"><button class="btn" id="txP">${playing?"Parar":"Ouvir o texto"}</button><button class="btn alt" id="txT">${showPt?"Esconder tradução":"Mostrar tradução"}</button></div>
+  <ol class="txl">${tx.map((t,k)=>`<li data-k="${k}" class="${k===cur?"on":""}"><b>${hlLine(t[0],words)}</b>${showPt?`<small>${esc(t[1])}</small>`:""}</li>`).join("")}</ol>
+  <p class="mut" style="font-size:14px">Toque numa frase para ouvir só ela.</p>
+  <div class="row"><button class="btn g" id="txD">Li e ouvi, seguir: gramática</button></div>`);
+  $("wb").querySelectorAll(".txl li").forEach(li=>li.onclick=()=>{cur=+li.dataset.k;$("wb").querySelectorAll(".txl li").forEach(x=>x.classList.toggle("on",x===li));speak(tx[cur][0],.85)});
+  $("txT").onclick=()=>{showPt=!showPt;draw()};
+  $("txP").onclick=async()=>{if(playing){playing=false;window.speechSynthesis?.cancel?.();draw();return}playing=true;draw();for(let k=0;k<tx.length&&playing&&$("txl")!==undefined;k++){cur=k;$("wb").querySelectorAll(".txl li").forEach(x=>x.classList.toggle("on",+x.dataset.k===k));if(!$("ov").classList.contains("on"))break;await sayP(tx[k][0]);if(k===tx.length-1&&playing)heardAll=true}playing=false;if($("ov").classList.contains("on")&&$("txP"))draw();if(heardAll){heardAll=false;bump("ec")}};
+  $("txD").onclick=()=>{playing=false;window.speechSynthesis?.cancel?.();mark("txt");openStep("gra")};
+ };draw()}
+
+IC.txt=IC.lei;
 
 /* ---------- foto e nome ---------- */
 const DEFAV="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2NmZTNmNyIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjgyIiByPSIzOCIgZmlsbD0iIzdmYTlkNiIvPjxwYXRoIGQ9Ik0zMCAyMDBjNi00OCAzNi03MiA3MC03MnM2NCAyNCA3MCA3MnoiIGZpbGw9IiM3ZmE5ZDYiLz48dGV4dCB4PSIxMDAiIHk9IjE4NiIgZm9udC1mYW1pbHk9Ik51bml0byxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iODAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIj50b3F1ZSBwYXJhIHDDtHIgc3VhIGZvdG88L3RleHQ+PC9zdmc+";
