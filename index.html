@@ -149,7 +149,7 @@ main{padding:22px 0 60px}
   <section class="panel card cal">
    <h3 class="ph">Calendário de constância</h3>
    <div class="scroll calbox" id="calScroll"><div class="months" id="months"></div><div class="calg"><div class="dows"><span></span><span>seg</span><span></span><span>qua</span><span></span><span>sex</span><span></span></div><div class="cells" id="cells"></div></div></div>
-   <div class="legend">Menos <s style="background:var(--c0)"></s><s style="background:var(--c1)"></s><s style="background:var(--c2)"></s><s style="background:var(--c3)"></s><s style="background:var(--c4)"></s> Mais · <s style="background:var(--c2);box-shadow:inset 0 0 0 2px #fff"></s> adiantado</div>
+   <div class="legend">Menos <s style="background:var(--c0)"></s><s style="background:var(--c1)"></s><s style="background:var(--c2)"></s><s style="background:var(--c3)"></s><s style="background:var(--c4)"></s> Mais · <s style="background:var(--c2);box-shadow:inset 0 0 0 2px #fff"></s> adiantado ou recuperado</div>
    <div class="dayinfo" id="dayinfo">Toque em um quadradinho para ver o que você fez naquele dia. 1 atividade = verde clarinho; 6 ou mais = verde escuro.</div>
    <div class="calstats" id="calstats"></div>
    <h3 class="ph" style="margin-top:16px;font-size:16px">Trilha A0 (20 lições)</h3>
@@ -249,7 +249,7 @@ const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const realToday=()=>ds(new Date());
 const OWNER_H="623fc20a7b89aa8c726faf8e5336584bfce608fd8869a3bb26b89a346a4b5c88";let isOwner=false;
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-const today=()=>{const r=realToday();let v=null;try{v=isOwner?S.prog.vday:null}catch(e){}return v&&v>r?v:r};
+const today=()=>{const r=realToday();let v=null;try{v=isOwner?S.prog.vday:null}catch(e){}return v&&v>=addD(r,-1)&&v<=addD(r,7)?v:r};
 const fmtD=k=>pd(k).toLocaleDateString("pt-BR",{day:"numeric",month:"short"}).replace(".","");
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").replace(/[.!?…,;:«»]/g,"").replace(/\s+/g," ").trim();
@@ -267,9 +267,9 @@ async function flush(){if(!loaded||!sb||!uid||flush.b)return;const ids=[...dirty
  try{const{error}=await sb.from("docs").upsert(rows);if(error)throw error;setSync("Sincronizado")}catch(e){ids.forEach(i=>dirty.add(i));setSync("Sem conexão: salvo neste aparelho")}
  flush.b=0;if(dirty.size)setTimeout(flush,1500)}
 function save(...ids){ids.forEach(i=>dirty.add(i));cache();clearTimeout(save.t);save.t=setTimeout(flush,400)}
-function mergeDay(a,b){if(!a)return b;if(!b)return a;const nn=[...(a.n||[]),...(b.n||[])],seen=new Set();return{adv:a.adv||b.adv,n:nn.filter(x=>{const k=JSON.stringify(x);if(seen.has(k))return false;seen.add(k);return true}),a:[...new Set([...(a.a||[]),...(b.a||[])])],exam:Math.max(a.exam??-1,b.exam??-1),lesson:Math.max(a.lesson??-1,b.lesson??-1),pass:!!(a.pass||b.pass)}}
+function mergeDay(a,b){if(!a)return b;if(!b)return a;const nn=[...(a.n||[]),...(b.n||[])],seen=new Set();return{adv:a.adv||b.adv,late:a.late||b.late,n:nn.filter(x=>{const k=JSON.stringify(x);if(seen.has(k))return false;seen.add(k);return true}),a:[...new Set([...(a.a||[]),...(b.a||[])])],exam:Math.max(a.exam??-1,b.exam??-1),lesson:Math.max(a.lesson??-1,b.lesson??-1),pass:!!(a.pass||b.pass)}}
 function mergeIn(id,data){
- if(id==="prog"){S.prog={lesson:Math.max(S.prog.lesson,data.lesson||0),points:Math.max(S.prog.points,data.points||0),start:[S.prog.start,data.start||S.prog.start].sort()[0],pron:Math.max(S.prog.pron||0,data.pron||0),vday:[S.prog.vday,data.vday].filter(Boolean).sort().pop()||null,name:S.prog.name||data.name||""}}
+ if(id==="prog"){S.prog={lesson:Math.max(S.prog.lesson,data.lesson||0),points:Math.max(S.prog.points,data.points||0),start:[S.prog.start,data.start||S.prog.start].sort()[0],pron:Math.max(S.prog.pron||0,data.pron||0),vday:(data.vt||0)>(S.prog.vt||0)?(data.vday||null):(S.prog.vday||null),vt:Math.max(S.prog.vt||0,data.vt||0),name:S.prog.name||data.name||""}}
  else if(id==="srs"){const c=data.c||{};for(const k in c){if(!S.srs[k]||(c[k].t||0)>(S.srs[k].t||0))S.srs[k]=c[k]}}
  else if(id.startsWith("d-")){const k=id.slice(2);S.days[k]=mergeDay(S.days[k],data)}
 }
@@ -308,7 +308,7 @@ const sayBtn=(t,label="Ouvir",rate=.9)=>`<button class="say" data-say="${esc(t)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)speak(b.dataset.say,+b.dataset.rate||.9)});
 
 /* ---------- day helpers ---------- */
-const day=(k=today())=>S.days[k]||(S.days[k]=Object.assign({a:[],exam:-1,lesson:-1,pass:false},k>realToday()?{adv:realToday()}:{}));
+const day=(k=today())=>S.days[k]||(S.days[k]=Object.assign({a:[],exam:-1,lesson:-1,pass:false},k>realToday()?{adv:realToday()}:k<realToday()?{late:realToday()}:{}));
 const has=(a,k=today())=>(S.days[k]?.a||[]).includes(a);
 function mark(a){const d=day();if(!d.a.includes(a)){d.a.push(a);S.prog.points+=10;}if(d.lesson<0&&["voc","pro","gra","exa"].includes(a))d.lesson=curLesson();save("d-"+today(),"prog");render()}
 function unmark(a){const d=day();if(d.a.includes(a)){d.a=d.a.filter(x=>x!==a);S.prog.points=Math.max(0,S.prog.points-10)}save("d-"+today(),"prog");render()}
@@ -341,7 +341,7 @@ let render=function(){
  $("moodH").textContent=mh;$("moodB").innerHTML=mb;
  // today panel
  const steps=[["rev","Revisão espaçada","3 min",due?`${due} cartões vencidos`:"Sem cartões vencidos hoje"],["voc","Vocabulário ativo","4 min",`${l.v.length} palavras: tente lembrar antes de ver`],["pro","Pronúncia + shadowing","3 min",l.pr[0]],["gra","Gramática","2 min",l.g[0]],["exa","Prova do dia","3 min","8 questões; passa com 6"]];
- $("today").innerHTML=`${today()>realToday()?`<div class="tip" style="margin:0 0 12px;background:light-dark(#e3f0ff,#1b355e)"><b>Você está adiantada:</b> estudando o dia ${fmtD(today())} (hoje é ${fmtD(realToday())}). <button class="btn alt" id="backB" style="min-height:36px;padding:4px 14px;margin-left:4px">Voltar para hoje</button></div>`:""}<span class="tag ${cont?"cont":""}">${passed?"Lição concluída hoje":cont?"Continuação de ontem":li>=L.length?"Revisão geral":`Lição ${li+1} de ${L.length}`}</span>
+ $("today").innerHTML=`${today()!==realToday()?`<div class="tip" style="margin:0 0 12px;background:light-dark(#e3f0ff,#1b355e)"><b>${today()>realToday()?"Você está adiantada":"Recuperando ontem"}:</b> estudando o dia ${fmtD(today())} (hoje é ${fmtD(realToday())}). <button class="btn alt" id="backB" style="min-height:36px;padding:4px 14px;margin-left:4px">Voltar para hoje</button></div>`:""}${isOwner&&today()===realToday()&&!(S.days[addD(realToday(),-1)]?.pass)?`<div class="row" style="margin:0 0 12px"><button class="btn alt" id="yB">Recuperar ontem (${fmtD(addD(realToday(),-1))})</button></div>`:""}<span class="tag ${cont?"cont":""}">${passed?"Lição concluída hoje":cont?"Continuação de ontem":li>=L.length?"Revisão geral":`Lição ${li+1} de ${L.length}`}</span>
  <h2>${esc(l.t)}</h2><p class="mut" style="margin:4px 0 0;font-size:17px">${esc(l.pt)} · plano de 15 minutos</p>
  <ol class="steps">${steps.map(([k,n,tm,s],i)=>`<li class="${has(k)?"ok":""}"><span class="n">${has(k)?"✓":i+1}</span><div><b>${n}</b> <span class="mut">· ${tm}</span><small>${esc(s)}</small></div><button class="go" data-open="${k}">${has(k)?"Refazer":"Começar"}</button></li>`).join("")}</ol>
  ${passed&&isOwner?`<div class="row"><button class="btn g" id="advB">Passar para o dia seguinte (${fmtD(addD(today(),1))})</button></div><p class="mut" style="font-size:14px;margin:6px 0 0">Faça a lição de amanhã já hoje. No calendário, o dia fica preenchido com um anel branco, marcando que foi feito com antecedência.</p>`:""}
@@ -362,7 +362,7 @@ function drawCal(){
  for(let d=new Date(start);d<=t||d.getDay()!==0;d.setDate(d.getDate()+1)){
   const k=ds(d),fut=d>t,c=S.days[k]?.a?.length||0;
   if(d.getDay()===0){if(d.getMonth()!==last){m+=`<span style="grid-column:${col+1}">${d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")}</span>`;last=d.getMonth()}col++}
-  h+=`<button class="${fut?"f":""} ${k===today()?"t":""} ${S.days[k]?.adv?"a":""}" data-day="${k}" data-l="${lvl(c)}" aria-label="${k}: ${c} atividades"${fut?' tabindex="-1"':""}></button>`;
+  h+=`<button class="${fut?"f":""} ${k===today()?"t":""} ${S.days[k]?.adv||S.days[k]?.late?"a":""}" data-day="${k}" data-l="${lvl(c)}" aria-label="${k}: ${c} atividades"${fut?' tabindex="-1"':""}></button>`;
  }
  $("cells").innerHTML=h;$("months").innerHTML=m;
  const sc=$("calScroll");sc.scrollLeft=sc.scrollWidth;
@@ -372,13 +372,14 @@ function drawCal(){
 }
 document.addEventListener("click",e=>{
  const c=e.target.closest("[data-day]");if(c){const k=c.dataset.day,d=S.days[k],dt=pd(k).toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
-  $("dayinfo").innerHTML=d?.a?.length?`<b>${dt}</b>: ${d.a.map(a=>esc(AN[a])).join(" · ")}${d.exam>=0?` · prova ${d.exam}/8`:""}${d.lesson>=0?` · lição “${esc(lessonAt(d.lesson).t)}”`:""}${d.adv?` · feito com antecedência em ${fmtD(d.adv)}`:""}`:`<b>${dt}</b>: nenhum estudo registrado.`}
+  $("dayinfo").innerHTML=d?.a?.length?`<b>${dt}</b>: ${d.a.map(a=>esc(AN[a])).join(" · ")}${d.exam>=0?` · prova ${d.exam}/8`:""}${d.lesson>=0?` · lição “${esc(lessonAt(d.lesson).t)}”`:""}${d.adv?` · feito com antecedência em ${fmtD(d.adv)}`:""}${d.late?` · recuperado em ${fmtD(d.late)}`:""}`:`<b>${dt}</b>: nenhum estudo registrado.`}
  const o=e.target.closest("[data-open]");if(o)openStep(o.dataset.open);
  const nb=e.target.closest("[data-note]");if(nb)openNote(nb.dataset.note);
  if(e.target.closest("[data-chat]"))runChat();
  if(e.target.closest("#openNb"))runCaderno();
- if(e.target.closest("#advB")&&isOwner){const nx=addD(today(),1);if(nx>addD(realToday(),7)){win("Calma lá!","<p>Você já está 7 dias adiantada. Estude esses dias primeiro e depois avance de novo.</p>");return}S.prog.vday=nx;save("prog");render();$("today").scrollIntoView({behavior:"smooth",block:"start"})}
- if(e.target.closest("#backB")){S.prog.vday=realToday();save("prog");render()}
+ if(e.target.closest("#advB")&&isOwner){const nx=addD(today(),1);if(nx>addD(realToday(),7)){win("Calma lá!","<p>Você já está 7 dias adiantada. Estude esses dias primeiro e depois avance de novo.</p>");return}S.prog.vday=nx;S.prog.vt=Date.now();save("prog");render();$("today").scrollIntoView({behavior:"smooth",block:"start"})}
+ if(e.target.closest("#backB")){S.prog.vday=realToday();S.prog.vt=Date.now();save("prog");render()}
+ if(e.target.closest("#yB")&&isOwner){S.prog.vday=addD(realToday(),-1);S.prog.vt=Date.now();save("prog");render();$("today").scrollIntoView({behavior:"smooth",block:"start"})}
 });
 
 /* ---------- overlay ---------- */
