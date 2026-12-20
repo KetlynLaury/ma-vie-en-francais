@@ -476,10 +476,13 @@ let dict=null,dictH=null;
  r.onstart=()=>dictH?.state("listening");r.onresult=e=>{let p="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)dictH?.final(t);else p+=t}if(p)dictH?.partial(p)};
  r.onerror=ev=>{dictH?.state("idle",ev.error)};r.onend=()=>dictH?.state("idle","stopped");r.start();return Promise.resolve()}catch(e){return Promise.reject({code:"error"})}},stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()}}}}
 const micUI=id=>dict?`<div class="mic" id="${id}"><b>Confira sua pronúncia</b><div class="row" style="margin-top:8px"><button class="btn" data-mic>${ic("mic","#fff")} Falar e conferir</button></div><p class="heard"></p><div class="words"></div></div>`:"";
+const FRU=["zero","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"],FRT=["","","vingt","trente","quarante","cinquante","soixante"];
+function frNum(n){if(n<20)return FRU[n];if(n<70){const t=Math.floor(n/10),u=n%10;return FRT[t]+(u===1?" et un":u?"-"+FRU[u]:"")}if(n<80)return "soixante"+(n===71?" et onze":"-"+FRU[n-60]);if(n<100){const u=n-80;return "quatre-vingt"+(u?"-"+FRU[u]:"s")}if(n===100)return "cent";return String(n)}
+const heardToks=t=>norm(String(t).replace(/(\d+)\s*h\s*(\d*)/gi,(m,a,b)=>a+" heures "+(b||""))).replace(/-/g," ").split(" ").filter(Boolean).flatMap(w=>/^\d+$/.test(w)?norm(frNum(+w)).replace(/-/g," ").split(" "):/^1(er|re)$/.test(w)?["premier"]:[w]);
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
 function wireMic(id,target,cb){
  const box=$(id);if(!box||!dict)return;const btn=box.querySelector("[data-mic]"),p=box.querySelector(".heard"),w=box.querySelector(".words");let heard="",on=false;
- const evaluate=()=>{const tw=norm(target).replace(/-/g," ").split(" ").filter(Boolean),hw=norm(heard).replace(/-/g," ").split(" ").filter(Boolean);
+ const evaluate=()=>{const tw=norm(target).replace(/-/g," ").split(" ").filter(Boolean),hw=heardToks(heard);
   const q=z=>z.replace(/'/g,"");const ok=tw.map(x=>hw.some(h=>q(h)===q(x)||(x.length>3&&lev(q(h),q(x))<=1)));
   const sc=Math.round(ok.filter(Boolean).length/tw.length*100);
   w.innerHTML=tw.map((x,i)=>`<span class="${ok[i]?"y":"n"}">${esc(x)}</span>`).join("")+`<span style="background:none;color:var(--ink)">${sc}%</span>`;
@@ -519,7 +522,7 @@ const SCEN=[
   ["Tu vas visiter la France un jour ?","Você vai visitar a França um dia?","Diga que sim, que vai visitar a França.","Oui, je vais visiter la France."],
   ["Super ! Tu vas aller à Paris ?","Que legal! Você vai a Paris?","Diga que sim, que vai visitar Paris.","Oui, je vais visiter Paris."],
   ["Et tu parles français ?","E você fala francês?","Diga que está aprendendo francês.","J'apprends le français."]],end:["Bravo ! À bientôt en France !","Parabéns! Até breve na França!"]}];
-function wscore(target,heard){const q=z=>z.replace(/'/g,"");const tw=norm(target).replace(/-/g," ").split(" ").filter(Boolean),hw=norm(heard).replace(/-/g," ").split(" ").filter(Boolean);
+function wscore(target,heard){const q=z=>z.replace(/'/g,"");const tw=norm(target).replace(/-/g," ").split(" ").filter(Boolean),hw=heardToks(heard);
  const ok=tw.map(x=>hw.some(h=>q(h)===q(x)||(x.length>3&&lev(q(h),q(x))<=1)));return{tw,ok,sc:Math.round(ok.filter(Boolean).length/Math.max(1,tw.length)*100)}}
 function runChat(){
  const done=Math.min(S.prog.lesson,L.length);
